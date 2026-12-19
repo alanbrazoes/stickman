@@ -21,6 +21,8 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
 
 - Ambiente alvo: Termux/proot, aarch64 — sem Docker e sem GUI.
 - Menor código possível;
+- Pipeline multi-tema: não limite roteiros nem cenários a mercado financeiro.
+- **Biblioteca persistente (`video/lib.mjs`):** sempre que um vídeo precisar de nova pose, expressão ou cenário que ainda não exista, implemente-o de forma reutilizável em `video/lib.mjs` (sem hardcodar em `video/render.mjs` e sem apagar elementos existentes) para que fique salvo para os próximos vídeos.
 - Poses suportadas: `parado`, `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`.
 - Skill de roteiros: `.agents/skills/gerar-roteiro/SKILL.md` (formato vertical 9:16, 30–45s).
 - Expressões suportadas: `neutro`, `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`.
@@ -38,7 +40,7 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
 
 ## Sincronização obrigatória
 
-Ao final de cada implementação, revise se a mudança alterou comportamento, formato de entrada, poses, dependências, comandos ou arquitetura. Se sim, atualize no mesmo conjunto de alterações:
+Ao final de cada implementação, revise se a mudança alterou comportamento, formato de entrada, poses/expressões/cenários, dependências, comandos ou arquitetura. Se sim, atualize no mesmo conjunto de alterações:
 
 - `README.md` e/ou `docs/` (quando impactar uso ou funcionamento descrito para humanos);
-- `AGENTS.md` (quando impactar regras, fluxo ou restrições para agentes).
+- `AGENTS.md` (quando impactar regras, fluxo, catálogo da biblioteca ou restrições para agentes).

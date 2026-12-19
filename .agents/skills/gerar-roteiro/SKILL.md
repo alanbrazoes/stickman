@@ -36,20 +36,20 @@ Gere um array JSON onde cada cena segue:
   "pose": "parado",
   "expressao": "neutro",
   "cenario": "intro",
-  "segundos": 4
+  "segundos": 2
 }
 ```
 
 - `texto` (obrigatório): narração e legenda da cena.
 - `pose` (obrigatório): `parado`, `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`.
 - `expressao` (opcional): `neutro`, `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`.
-- `cenario` (opcional): `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas` (omita se a cena não combinar com os cenários financeiros existentes).
+- `cenario` (opcional): chave em `CENARIOS` de `video/lib.mjs` (ex.: `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`). Os roteiros podem ser de qualquer tema; prefira reutilizar elementos existentes ou propor novos quando a cena pedir.
 - `x` (opcional): posição horizontal do stickman (padrão `360` em 9:16).
-- `segundos` (opcional): fallback de duração caso não exista áudio gerado.
+- `segundos` (opcional): fallback de duração caso não exista áudio gerado. Não use `4s` como padrão fixo — prefira cenas curtas (`2–3s`, proporcionais à frase em ~2,5 palavras/s).
 
 ## Como entregar
 
 1. Apresente primeiro uma tabela curta do roteiro (`Tempo | Visual | Ação | Texto/Narração | Som`) para revisão rápida quando o usuário estiver apenas planejando.
-2. Quando o usuário pedir para gerar/aplicar, escreva o array final em `roteiro.json` respeitando as poses, expressões e cenários acima (sem inventar chaves que não existem em `video/lib.mjs`).
+2. Quando o usuário pedir para gerar/aplicar, escreva o array final em `roteiro.json`. Se alguma cena precisar de nova `pose`, `expressao` ou `cenario`, implemente-a de forma reutilizável em `video/lib.mjs` (sem remover elementos existentes) e atualize a lista em `AGENTS.md` e `README.md`.
 3. Valide que `roteiro.json` é JSON válido e some cerca de `30–45s` de fala (~2,5 palavras/s em `pt-br`).
 4. Lembre o usuário que, para renderizar o vídeo final, basta rodar `./gerar.sh`.

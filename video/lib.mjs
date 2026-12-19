@@ -198,7 +198,7 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", t = 0
   drawFace(ctx, cx, headY, t);
 }
 
-// --- Helpers de cenários financeiros ---
+// --- Helpers de cenários ---
 
 function drawChartBox(ctx, x, y, w, h, title) {
   ctx.fillStyle = "#f7f9fc";
