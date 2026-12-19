@@ -70,6 +70,15 @@ export const POSES = {
     line(ctx, cx, hipY, cx - 38, hipY + 130);
     line(ctx, cx, hipY, cx + 38, hipY + 130);
   },
+
+  segurando(ctx, cx, sY, hipY) {
+    // Braço esquerdo relaxado, direito erguido para segurar acessório
+    line(ctx, cx, sY, cx - 52, sY + 72);
+    line(ctx, cx, sY, cx + 48, sY + 18);
+    line(ctx, cx + 48, sY + 18, cx + 82, sY - 14);
+    line(ctx, cx, hipY, cx - 38, hipY + 130);
+    line(ctx, cx, hipY, cx + 38, hipY + 130);
+  },
 };
 
 function drawEyes(ctx, cx, headY, rx = 16, ry = -8, radius = 5) {
@@ -159,7 +168,114 @@ export const EXPRESSOES = {
   },
 };
 
-export function drawStickman(ctx, { pose = "parado", expressao = "neutro", t = 0, p = 0, x = 360, baseY = 1030 }) {
+export const ACESSORIOS = {
+  cafe(ctx, { cx, sY, t }) {
+    const x = cx + 82;
+    const y = sY - 14;
+    // Xícara
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 4;
+    ctx.fillRect(x - 16, y - 34, 32, 34);
+    ctx.strokeRect(x - 16, y - 34, 32, 34);
+    // Alça
+    ctx.beginPath();
+    ctx.arc(x + 16, y - 17, 9, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke();
+    // Vapor animado
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 3;
+    const sway = Math.sin(t * 5) * 4;
+    for (const dx of [-6, 6]) {
+      ctx.beginPath();
+      ctx.moveTo(x + dx, y - 40);
+      ctx.quadraticCurveTo(x + dx + sway, y - 54, x + dx - sway, y - 66);
+      ctx.stroke();
+    }
+  },
+
+  oculos_escuros(ctx, { cx, headY }) {
+    ctx.fillStyle = "#0f172a";
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 4;
+    ctx.fillRect(cx - 32, headY - 18, 26, 18);
+    ctx.fillRect(cx + 6, headY - 18, 26, 18);
+    line(ctx, cx - 6, headY - 10, cx + 6, headY - 10);
+    line(ctx, cx - 44, headY - 12, cx - 32, headY - 12);
+    line(ctx, cx + 32, headY - 12, cx + 44, headY - 12);
+  },
+
+  coroa(ctx, { cx, headY }) {
+    const y = headY - 44;
+    ctx.fillStyle = "#facc15";
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 32, y);
+    ctx.lineTo(cx - 36, y - 36);
+    ctx.lineTo(cx - 14, y - 16);
+    ctx.lineTo(cx, y - 42);
+    ctx.lineTo(cx + 14, y - 16);
+    ctx.lineTo(cx + 36, y - 36);
+    ctx.lineTo(cx + 32, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  },
+
+  sacola(ctx, { cx, sY }) {
+    const x = cx + 82;
+    const y = sY - 14;
+    // Alça
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(x, y + 6, 12, Math.PI, 0);
+    ctx.stroke();
+    // Corpo da sacola
+    ctx.fillStyle = "#f97316";
+    ctx.strokeStyle = "#9a3412";
+    ctx.lineWidth = 4;
+    ctx.fillRect(x - 24, y + 6, 48, 52);
+    ctx.strokeRect(x - 24, y + 6, 48, 52);
+  },
+
+  dinheiro(ctx, { cx, sY }) {
+    const x = cx + 82;
+    const y = sY - 14;
+    ctx.fillStyle = "#22c55e";
+    ctx.strokeStyle = "#166534";
+    ctx.lineWidth = 4;
+    ctx.fillRect(x - 26, y - 24, 52, 28);
+    ctx.strokeRect(x - 26, y - 24, 52, 28);
+    ctx.fillStyle = "#14532d";
+    ctx.font = "bold 20px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("$", x, y - 3);
+  },
+
+  suor(ctx, { cx, headY, t }) {
+    const dy = (t * 28) % 18;
+    const x = cx + 44;
+    const y = headY - 22 + dy;
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.moveTo(x, y - 14);
+    ctx.quadraticCurveTo(x + 11, y + 2, x, y + 8);
+    ctx.quadraticCurveTo(x - 11, y + 2, x, y - 14);
+    ctx.fill();
+  },
+
+  interrogacao(ctx, { cx, headY, t }) {
+    const floatY = Math.sin(t * 5) * 6;
+    ctx.fillStyle = "#2563eb";
+    ctx.font = "bold 62px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("?", cx + 52, headY - 46 + floatY);
+  },
+};
+
+export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 1030 }) {
   const walkX = pose === "andando" ? x - 120 + p * 240 : x;
   const shakeX = pose === "desespero" ? Math.sin(t * 28) * 3 : 0;
   const bob =
@@ -196,6 +312,10 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", t = 0
   // Expressão facial
   const drawFace = EXPRESSOES[expressao] ?? EXPRESSOES.neutro;
   drawFace(ctx, cx, headY, t);
+
+  // Acessório opcional (cabeça, rosto ou mão)
+  const drawAcc = acessorio && ACESSORIOS[acessorio];
+  if (drawAcc) drawAcc(ctx, { cx, headY, sY, hipY, t, p });
 }
 
 // --- Helpers de cenários ---
@@ -398,6 +518,232 @@ export const CENARIOS = {
       ctx.fill();
       ctx.stroke();
     }
+  },
+
+  cafeteria(ctx, t, p, width) {
+    drawGround(ctx, width);
+    // Placa
+    ctx.fillStyle = "#78350f";
+    ctx.fillRect(190, 120, 340, 74);
+    ctx.fillStyle = "#fef3c7";
+    ctx.font = "bold 40px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("CAFÉ", width / 2, 172);
+    // Balcão
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(110, 410, 500, 34);
+    ctx.fillStyle = "#92400e";
+    ctx.fillRect(140, 444, 440, 110);
+    // Xícara grande
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 6;
+    ctx.fillRect(305, 310, 110, 100);
+    ctx.strokeRect(305, 310, 110, 100);
+    ctx.beginPath();
+    ctx.arc(415, 360, 26, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke();
+    // Vapor animado
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 5;
+    const sway = Math.sin(t * 5) * 10;
+    for (const x of [335, 360, 385]) {
+      ctx.beginPath();
+      ctx.moveTo(x, 294);
+      ctx.quadraticCurveTo(x + sway, 260, x - sway, 224);
+      ctx.stroke();
+    }
+    // Etiqueta +2
+    ctx.fillStyle = "#16a34a";
+    ctx.font = "bold 44px sans-serif";
+    ctx.fillText("x2", 520, 340);
+  },
+
+  loja_tenis(ctx, t, p, width) {
+    drawGround(ctx, width);
+    // Vitrine
+    ctx.fillStyle = "#f1f5f9";
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 5;
+    ctx.fillRect(110, 150, 500, 340);
+    ctx.strokeRect(110, 150, 500, 340);
+    // Prateleira
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(140, 390, 440, 18);
+    // Tênis estilizado
+    const bounce = Math.sin(t * 4) * 5;
+    ctx.fillStyle = "#2563eb";
+    ctx.strokeStyle = "#1e3a8a";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(220, 370 + bounce);
+    ctx.lineTo(250, 270 + bounce);
+    ctx.lineTo(315, 290 + bounce);
+    ctx.lineTo(440, 345 + bounce);
+    ctx.lineTo(490, 355 + bounce);
+    ctx.lineTo(490, 385 + bounce);
+    ctx.lineTo(220, 385 + bounce);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Sola branca
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(222, 368 + bounce, 266, 16);
+    // Etiqueta de saldo
+    ctx.fillStyle = "#16a34a";
+    ctx.font = "bold 40px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("+$", 520, 235);
+  },
+
+  garagem_luxo(ctx, t, p, width) {
+    drawGround(ctx, width);
+    // Casa estilizada (esquerda/fundo)
+    ctx.fillStyle = "#fef3c7";
+    ctx.strokeStyle = "#b45309";
+    ctx.lineWidth = 5;
+    ctx.fillRect(90, 230, 230, 190);
+    ctx.strokeRect(90, 230, 230, 190);
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.moveTo(70, 230);
+    ctx.lineTo(205, 130);
+    ctx.lineTo(340, 230);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#92400e";
+    ctx.fillRect(175, 330, 60, 90);
+    // Carro esportivo (direita)
+    const drive = Math.sin(t * 4) * 6;
+    ctx.fillStyle = "#2563eb";
+    ctx.strokeStyle = "#1e3a8a";
+    ctx.lineWidth = 5;
+    ctx.fillRect(360 + drive, 330, 250, 65);
+    ctx.beginPath();
+    ctx.moveTo(400 + drive, 330);
+    ctx.lineTo(445 + drive, 275);
+    ctx.lineTo(545 + drive, 275);
+    ctx.lineTo(585 + drive, 330);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(415 + drive, 398, 28, 0, Math.PI * 2);
+    ctx.arc(560 + drive, 398, 28, 0, Math.PI * 2);
+    ctx.fill();
+    // Piso da garagem
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 4;
+    line(ctx, 70, 426, 650, 426);
+  },
+
+  espaco_foguete(ctx, t, p, width) {
+    drawGround(ctx, width);
+    // Céu espacial
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(50, 110, 620, 410);
+    // Estrelas
+    ctx.fillStyle = "#fff";
+    const stars = [
+      [110, 170], [210, 260], [160, 390], [540, 190], [600, 320], [490, 430], [320, 150],
+    ];
+    for (const [sx, sy] of stars) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Foguete subindo
+    const ry = 420 - p * 190;
+    const rx = width / 2;
+    // Chama
+    ctx.fillStyle = t % 0.14 < 0.07 ? "#f97316" : "#facc15";
+    ctx.beginPath();
+    ctx.moveTo(rx - 22, ry + 55);
+    ctx.lineTo(rx, ry + 115 + Math.sin(t * 24) * 10);
+    ctx.lineTo(rx + 22, ry + 55);
+    ctx.closePath();
+    ctx.fill();
+    // Corpo
+    ctx.fillStyle = "#f8fafc";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 4;
+    ctx.fillRect(rx - 30, ry - 45, 60, 100);
+    ctx.strokeRect(rx - 30, ry - 45, 60, 100);
+    // Ponta
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.moveTo(rx - 30, ry - 45);
+    ctx.lineTo(rx, ry - 105);
+    ctx.lineTo(rx + 30, ry - 45);
+    ctx.closePath();
+    ctx.fill();
+    // Janela
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(rx, ry - 5, 14, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  banco_alerta(ctx, t, p, width) {
+    drawGround(ctx, width);
+    // Colunas e telhado de banco
+    ctx.fillStyle = "#e2e8f0";
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(110, 230);
+    ctx.lineTo(width / 2, 130);
+    ctx.lineTo(610, 230);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillRect(130, 230, 460, 260);
+    ctx.strokeRect(130, 230, 460, 260);
+    for (const cx of [180, 290, 400, 510]) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(cx, 260, 34, 200);
+      ctx.strokeRect(cx, 260, 34, 200);
+    }
+    // Triângulo de alerta piscando
+    if (Math.floor(t * 5) % 2 === 0) {
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(width / 2, 260);
+      ctx.lineTo(width / 2 - 75, 395);
+      ctx.lineTo(width / 2 + 75, 395);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#78350f";
+      ctx.font = "bold 74px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("!", width / 2, 382);
+    }
+  },
+
+  erro_sistema(ctx, t, p, width) {
+    drawGround(ctx, width);
+    const shake = Math.sin(t * 36) * 5;
+    ctx.fillStyle = "#fef2f2";
+    ctx.strokeStyle = "#dc2626";
+    ctx.lineWidth = 8;
+    ctx.fillRect(95 + shake, 150, 530, 330);
+    ctx.strokeRect(95 + shake, 150, 530, 330);
+    // Círculo com X
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.arc(width / 2 + shake, 275, 58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 12;
+    line(ctx, width / 2 - 24 + shake, 251, width / 2 + 24 + shake, 299);
+    line(ctx, width / 2 + 24 + shake, 251, width / 2 - 24 + shake, 299);
+    ctx.fillStyle = "#991b1b";
+    ctx.font = "bold 46px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("ERRO -2x", width / 2 + shake, 415);
   },
 };
 

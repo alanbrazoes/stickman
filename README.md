@@ -20,7 +20,7 @@ A única dependência Node é `@napi-rs/canvas`.
 
 ## Como usar
 
-1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `cenario`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir):
+1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir):
 
 ```json
 [
@@ -50,9 +50,10 @@ Também é possível rodar as etapas separadamente:
 
 Elementos reutilizáveis multi-tema entre cenas. Sempre que um vídeo precisar de uma nova pose, expressão ou cenário, ela deve ser adicionada em `video/lib.mjs` (sem remover os itens anteriores) para ficar salva na biblioteca:
 
-- **Poses:** `parado` (fallback), `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`
+- **Poses:** `parado` (fallback), `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`, `segurando`
 - **Expressões:** `neutro` (fallback), `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`
-- **Cenários:** `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`
+- **Acessórios:** `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`
+- **Cenários:** `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`
 
 ## Documentação
 

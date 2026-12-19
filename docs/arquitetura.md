@@ -44,6 +44,7 @@ Cada item do array representa uma cena:
 | `texto`     | `string` | sim         | Narração (TTS) e legenda centralizada na parte inferior (com quebra de linha)      |
 | `pose`      | `string` | sim         | Chave em `POSES` (fallback: `parado`)                                              |
 | `expressao` | `string` | não         | Chave em `EXPRESSOES` (fallback: `neutro`)                                         |
+| `acessorio` | `string` | não         | Chave em `ACESSORIOS` (elemento opcional na cabeça, rosto ou mão)                  |
 | `cenario`   | `string` | não         | Chave em `CENARIOS` (desenhado na metade superior)                                 |
 | `x`         | `number` | não         | Posição horizontal base do stickman (padrão: `360`)                                |
 | `segundos`  | `number` | não         | Duração fallback caso não exista `audio/cena_XX.wav` correspondente                |
@@ -58,10 +59,11 @@ Definidos no topo de `video/render.mjs` e em `video/lib.mjs`:
 - Traço do stickman: `#000`, `lineWidth = 14` (corpo) e `10` (cabeça com preenchimento `#fff`), `lineCap = "round"`, `lineJoin = "round"`
 - Legenda: `#0f172a`, `bold 38px sans-serif`, `textAlign = "center"`, quebra automática em `width - 80`
 
-A função `drawStickman(ctx, { pose, expressao, t, p, x, baseY })` recebe:
+A função `drawStickman(ctx, { pose, expressao, acessorio, t, p, x, baseY })` recebe:
 
 - `pose`: nome da pose da cena.
 - `expressao`: nome da expressão facial.
+- `acessorio`: nome do acessório opcional (`ACESSORIOS`).
 - `t`: tempo decorrido na cena em segundos (`i / FPS`).
 - `p`: progresso normalizado da cena entre `0` e `1` (`i / Math.max(1, total - 1)`).
 - `x`, `baseY`: posição horizontal e linha do chão do personagem.

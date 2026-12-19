@@ -8,11 +8,11 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
 
 ## Fluxo
 
-1. `roteiro.json` (raiz): lista de cenas `{texto, pose, expressao, cenario, segundos}` (`expressao`, `cenario`, `x` e `segundos` opcionais; `segundos` é fallback quando não há áudio).
+1. `roteiro.json` (raiz): lista de cenas `{texto, pose, expressao, acessorio, cenario, segundos}` (`expressao`, `acessorio`, `cenario`, `x` e `segundos` opcionais; `segundos` é fallback quando não há áudio).
 2. Áudio (`audio/`):
    - `audio/tts.py` (Python `~/venv-kokoro`, `kokoro_onnx` + `soundfile` + `numpy`): sem argumentos, carrega o modelo Kokoro uma única vez, gera `audio/cena_XX.wav` (com pausa de `0.3s` ao final) e concatena em `audio/narracao.wav`. Com 2 argumentos (`"<texto>" <saida>.wav`), mantém o modo avulso. Voz `pm_alex` (`pt-br`, `speed=1.0`), modelos em `/root/kokoro/`.
 3. Vídeo (`video/`):
-   - `video/lib.mjs`: biblioteca reutilizável de `POSES`, `EXPRESSOES`, `CENARIOS`, `drawStickman` e `drawSubtitle`.
+   - `video/lib.mjs`: biblioteca reutilizável de `POSES`, `EXPRESSOES`, `ACESSORIOS`, `CENARIOS`, `drawStickman` e `drawSubtitle`.
    - `video/render.mjs` (Node ESM, `@napi-rs/canvas`): lê `../roteiro.json`, mede a duração real de cada `../audio/cena_XX.wav` via `ffprobe` (acumulando tempo para evitar drift), desenha `720x1280` (9:16), fundo branco, cenário na metade superior, stickman preto centralizado e legenda com quebra de linha em `video/frames/`, e chama `ffmpeg` (`30 fps`, `libx264`, `yuv420p`) para gerar `video/video.mp4`.
 4. União (`gerar.sh` na raiz):
    - `ffmpeg -y -i video/video.mp4 -i audio/narracao.wav -c:v copy -c:a aac -shortest video.mp4`.
@@ -23,10 +23,11 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
 - Menor código possível;
 - Pipeline multi-tema: não limite roteiros nem cenários a mercado financeiro.
 - **Biblioteca persistente (`video/lib.mjs`):** sempre que um vídeo precisar de nova pose, expressão ou cenário que ainda não exista, implemente-o de forma reutilizável em `video/lib.mjs` (sem hardcodar em `video/render.mjs` e sem apagar elementos existentes) para que fique salvo para os próximos vídeos.
-- Poses suportadas: `parado`, `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`.
+- Poses suportadas: `parado`, `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`, `segurando`.
 - Skill de roteiros: `.agents/skills/gerar-roteiro/SKILL.md` (formato vertical 9:16, 30–45s).
 - Expressões suportadas: `neutro`, `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`.
-- Cenários suportados: `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`.
+- Acessórios suportados: `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`.
+- Cenários suportados: `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`.
 - Comandos de execução:
   - Pipeline completo (etapas 2 → 3 → 4): `./gerar.sh` (ou `bash gerar.sh`)
   - Áudio lote: `~/venv-kokoro/bin/python audio/tts.py`

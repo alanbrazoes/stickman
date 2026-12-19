@@ -1,58 +1,114 @@
 [
   {
-    "texto": "E se todo real que você gastasse voltasse em dobro?",
+    "texto": "E se cada real gasto voltasse em dobro?",
     "pose": "apontando",
     "expressao": "surpreso",
+    "acessorio": "interrogacao",
     "cenario": "intro",
-    "segundos": 4
+    "segundos": 2.5
   },
   {
-    "texto": "Nosso stickman testou hoje. Comprou um café e ganhou dois.",
-    "pose": "acenando",
-    "expressao": "confiante",
-    "cenario": "intro",
-    "segundos": 4
-  },
-  {
-    "texto": "Ele comprou um tênis. O saldo subiu na hora.",
-    "pose": "comemorando",
+    "texto": "Ele comprou um café e ganhou dois!",
+    "pose": "segurando",
     "expressao": "feliz",
-    "cenario": "bolsa_alta",
-    "segundos": 4
+    "acessorio": "cafe",
+    "cenario": "cafeteria",
+    "segundos": 2.5
   },
   {
-    "texto": "Comprou um carro, uma casa, depois um foguete. Rico infinito!",
+    "texto": "Testou com um tênis novo.",
+    "pose": "segurando",
+    "expressao": "confiante",
+    "acessorio": "sacola",
+    "cenario": "loja_tenis",
+    "segundos": 2
+  },
+  {
+    "texto": "O saldo disparou na hora!",
+    "pose": "segurando",
+    "expressao": "euforico",
+    "acessorio": "dinheiro",
+    "cenario": "bolsa_alta",
+    "segundos": 2
+  },
+  {
+    "texto": "Aí comprou carro e mansão.",
+    "pose": "parado",
+    "expressao": "confiante",
+    "acessorio": "oculos_escuros",
+    "cenario": "garagem_luxo",
+    "segundos": 2
+  },
+  {
+    "texto": "Depois lançou até um foguete!",
     "pose": "comemorando",
     "expressao": "euforico",
-    "cenario": "bolsa_alta",
-    "segundos": 4
+    "acessorio": "coroa",
+    "cenario": "espaco_foguete",
+    "segundos": 2
   },
   {
-    "texto": "Mas o banco estranhou. Quanto mais gastava, mais dinheiro brotava na tela.",
+    "texto": "Rico infinito, sem esforço.",
+    "pose": "acenando",
+    "expressao": "euforico",
+    "acessorio": "coroa",
+    "cenario": "cofre_moedas",
+    "segundos": 2
+  },
+  {
+    "texto": "Mas o banco percebeu o bug.",
     "pose": "pensando",
     "expressao": "preocupado",
-    "cenario": "mesa_trade",
-    "segundos": 5
+    "acessorio": "interrogacao",
+    "cenario": "banco_alerta",
+    "segundos": 2
   },
   {
-    "texto": "Até que o sistema travou. Agora cada real gasto cobra o dobro!",
+    "texto": "O dinheiro brotava sem parar na tela.",
+    "pose": "apontando",
+    "expressao": "preocupado",
+    "acessorio": "suor",
+    "cenario": "mesa_trade",
+    "segundos": 2.5
+  },
+  {
+    "texto": "Até que o sistema travou!",
     "pose": "desespero",
     "expressao": "surpreso",
-    "cenario": "bolsa_queda",
-    "segundos": 5
+    "acessorio": "suor",
+    "cenario": "erro_sistema",
+    "segundos": 2
   },
   {
-    "texto": "De bilionário a devedor em segundos. Ele olhou pro café e pensou duas vezes.",
-    "pose": "pensando",
+    "texto": "Agora cada gasto cobra o dobro!",
+    "pose": "desespero",
     "expressao": "triste",
-    "cenario": "montanha_russa",
-    "segundos": 5
+    "acessorio": "suor",
+    "cenario": "bolsa_queda",
+    "segundos": 2
   },
   {
-    "texto": "E se esse botão voltasse amanhã... você compraria o quê primeiro?",
+    "texto": "De bilionário a devedor num segundo.",
+    "pose": "parado",
+    "expressao": "triste",
+    "acessorio": "suor",
+    "cenario": "montanha_russa",
+    "segundos": 2.5
+  },
+  {
+    "texto": "Olhou pro café e pensou duas vezes.",
+    "pose": "segurando",
+    "expressao": "preocupado",
+    "acessorio": "cafe",
+    "cenario": "cafeteria",
+    "segundos": 2.5
+  },
+  {
+    "texto": "E aí, você compraria o quê primeiro?",
     "pose": "apontando",
     "expressao": "confiante",
-    "cenario": "cofre_moedas",
-    "segundos": 4
+    "acessorio": "interrogacao",
+    "cenario": "intro",
+    "segundos": 2.5
   }
 ]

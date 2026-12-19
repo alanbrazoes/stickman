@@ -50,6 +50,7 @@ for (let idx = 0; idx < cenas.length; idx++) {
     drawStickman(ctx, {
       pose: cena.pose,
       expressao: cena.expressao,
+      acessorio: cena.acessorio,
       t,
       p,
       x: cena.x ?? WIDTH / 2,
