@@ -17,7 +17,7 @@ Abaixo está o caminho de maior impacto, dividido entre **o que já dá para faz
 - [x] **Micro-animações contínuas:** respiração leve (sobe/desce do tronco e ombros em senoide) e piscar aleatório determinístico dos olhos.
 - [x] **Sombra no chão** embaixo do stickman (elipse translúcida que acompanha `x` e varia com pulos/movimento).
 - [x] **Transição de entrada da pose (_pop/ease-out_):** usar os primeiros `0.15s–0.2s` de cada cena para uma leve escala/antecipação (_squash & stretch_).
-- [ ] **Lip-sync real dirigido pelo áudio:** como `audio/cena_XX.wav` já é gerado com `soundfile` + `numpy`, basta extrair o envelope RMS a 30 fps (um JSON pequeno por cena ou em `audio/envelopes.json`) e variar a abertura da boca conforme o volume da narração.
+- [x] **Lip-sync real dirigido pelo áudio:** como `audio/cena_XX.wav` já é gerado com `soundfile` + `numpy`, basta extrair o envelope RMS a 30 fps (um JSON pequeno por cena ou em `audio/envelopes.json`) e variar a abertura da boca conforme o volume da narração.
 
 ### 2. Direção de câmera, paleta e ritmo (`video/render.mjs` e `video/lib.mjs`)
 
@@ -31,9 +31,9 @@ Abaixo está o caminho de maior impacto, dividido entre **o que já dá para faz
 
 - [x] **Corte de silêncios e ritmo:** aparar silêncio morto nas pontas de cada `cena_XX.wav` com `numpy` e reduzir a pausa fixa de `0.3s` (ex.: `0.12s–0.18s`, ou configurável por cena).
 - [x] **Masterização da voz no `ffmpeg`:** adicionar filtro `highpass`, leve compressão e `loudnorm` (`-14 LUFS`, padrão de redes sociais) em `gerar.sh`. _(Feito: `highpass=f=80` + `loudnorm=I=-14:TP=-1.5:LRA=11`.)_
-- [ ] **Trilha de fundo + _ducking_ automático:** misturar um loop de música ambiente baixa com `sidechaincompress` do próprio `ffmpeg` (a música abaixa sozinha quando o narrador fala).
-- [ ] **Cache de TTS:** pular a regeneração de `cena_XX.wav` quando o texto não mudou (hash simples em arquivo), economizando vários segundos em cada iteração.
-- [ ] **Múltiplas vozes/velocidade:** o Kokoro já suporta ajustar `speed` (ex.: `1.05–1.12` costuma segurar mais atenção em vídeos curtos) e trocar a voz por cena (útil para diálogos).
+- [x] **Trilha de fundo + _ducking_ automático:** misturar um loop de música ambiente baixa com `sidechaincompress` do próprio `ffmpeg` (a música abaixa sozinha quando o narrador fala). _(Feito em `gerar.sh` quando `audio/bgm.mp3` existe.)_
+- [x] **Cache de TTS:** pular a regeneração de `cena_XX.wav` quando o texto não mudou (hash simples em arquivo), economizando vários segundos em cada iteração. _(Feito: `audio/cache.json`.)_
+- [x] **Múltiplas vozes/velocidade:** o Kokoro já suporta ajustar `speed` (ex.: `1.05–1.12` costuma segurar mais atenção em vídeos curtos) e trocar a voz por cena (útil para diálogos). _(Feito: campos opcionais `voz`, `velocidade` e `pausa` em `roteiro.json`.)_
 
 ### 4. Legendas de retenção (`drawSubtitle`)
 

@@ -69,6 +69,8 @@ function duracaoCena(cena, i) {
 
 const cenas = JSON.parse(readFileSync(ROTEIRO, "utf8"));
 validarRoteiro(cenas);
+const envelopesPath = `${AUDIO_DIR}/envelopes.json`;
+const envelopes = existsSync(envelopesPath) ? JSON.parse(readFileSync(envelopesPath, "utf8")) : [];
 
 // Remove diretório legado de PNGs se existir
 rmSync("frames", { recursive: true, force: true });
@@ -150,6 +152,7 @@ for (let idx = 0; idx < cenas.length; idx++) {
       p,
       x: cena.x ?? WIDTH / 2,
       baseY: 975,
+      mouth: envelopes[idx]?.[i] ?? 0,
     });
     ctx.restore();
 

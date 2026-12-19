@@ -6,6 +6,9 @@
     "acessorio": "interrogacao",
     "cenario": "intro",
     "tema": "neutro",
+    "voz": "pm_alex",
+    "velocidade": 1.08,
+    "pausa": 0.22,
     "segundos": 2.5
   },
   {
@@ -15,6 +18,9 @@
     "acessorio": "interrogacao",
     "cenario": "mesa_trade",
     "tema": "alerta",
+    "voz": "pm_alex",
+    "velocidade": 1.06,
+    "pausa": 0.14,
     "segundos": 2.5
   },
   {
@@ -25,6 +31,9 @@
     "cenario": "erro_sistema",
     "tema": "queda",
     "shake": true,
+    "voz": "pm_alex",
+    "velocidade": 1.1,
+    "pausa": 0.12,
     "segundos": 2
   },
   {
@@ -35,6 +44,9 @@
     "cenario": "banco_alerta",
     "tema": "queda",
     "shake": true,
+    "voz": "pm_alex",
+    "velocidade": 1.06,
+    "pausa": 0.18,
     "segundos": 2.5
   },
   {
@@ -44,6 +56,9 @@
     "acessorio": "suor",
     "cenario": "espaco_foguete",
     "tema": "alerta",
+    "voz": "pm_alex",
+    "velocidade": 1.06,
+    "pausa": 0.14,
     "segundos": 2.5
   },
   {
@@ -54,6 +69,9 @@
     "cenario": "bolsa_queda",
     "tema": "queda",
     "shake": true,
+    "voz": "pm_alex",
+    "velocidade": 1.1,
+    "pausa": 0.18,
     "segundos": 2.5
   },
   {
@@ -63,6 +81,9 @@
     "acessorio": "dinheiro",
     "cenario": "cofre_moedas",
     "tema": "luxo",
+    "voz": "pm_alex",
+    "velocidade": 1.08,
+    "pausa": 0.14,
     "segundos": 2.5
   },
   {
@@ -72,6 +93,9 @@
     "acessorio": "oculos_escuros",
     "cenario": "garagem_luxo",
     "tema": "luxo",
+    "voz": "pm_alex",
+    "velocidade": 1.06,
+    "pausa": 0.16,
     "segundos": 2.5
   },
   {
@@ -81,6 +105,9 @@
     "acessorio": "interrogacao",
     "cenario": "montanha_russa",
     "tema": "alerta",
+    "voz": "pm_alex",
+    "velocidade": 1.0,
+    "pausa": 0.24,
     "segundos": 2
   },
   {
@@ -90,6 +117,9 @@
     "acessorio": "coroa",
     "cenario": "bolsa_alta",
     "tema": "alta",
+    "voz": "pm_alex",
+    "velocidade": 1.1,
+    "pausa": 0.16,
     "segundos": 2.5
   },
   {
@@ -99,6 +129,9 @@
     "acessorio": "suor",
     "cenario": "mesa_trade",
     "tema": "alerta",
+    "voz": "pm_alex",
+    "velocidade": 1.04,
+    "pausa": 0.16,
     "segundos": 2.5
   },
   {
@@ -108,6 +141,9 @@
     "acessorio": "suor",
     "cenario": "montanha_russa",
     "tema": "neutro",
+    "voz": "pm_alex",
+    "velocidade": 1.06,
+    "pausa": 0.14,
     "segundos": 2.5
   },
   {
@@ -117,6 +153,9 @@
     "acessorio": "cafe",
     "cenario": "cafeteria",
     "tema": "alerta",
+    "voz": "pm_alex",
+    "velocidade": 1.04,
+    "pausa": 0.2,
     "segundos": 2.5
   },
   {
@@ -126,6 +165,9 @@
     "acessorio": "interrogacao",
     "cenario": "intro",
     "tema": "neutro",
+    "voz": "pm_alex",
+    "velocidade": 1.04,
+    "pausa": 0.25,
     "segundos": 2.5
   }
 ]

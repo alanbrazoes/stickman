@@ -20,7 +20,7 @@ A única dependência Node é `@napi-rs/canvas`.
 
 ## Como usar
 
-1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `tema`, `fundo`, `acento`, `shake`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir):
+1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `tema`, `fundo`, `acento`, `shake`, `voz`, `velocidade`, `pausa`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir):
 
 ```json
 [
@@ -43,7 +43,7 @@ A única dependência Node é `@napi-rs/canvas`.
 
 Também é possível rodar as etapas separadamente:
 
-- **Áudio lote:** `~/venv-kokoro/bin/python audio/tts.py` (apara silêncios mortos nas pontas, gera `audio/cena_XX.wav` com pausa de `0.15s` ao final e concatena em `audio/narracao.wav`)
+- **Áudio lote:** `~/venv-kokoro/bin/python audio/tts.py` (usa cache por hash em `audio/cache.json`, aceita `voz`/`velocidade`/`pausa` por cena, apara silêncios mortos, gera `audio/cena_XX.wav`, `audio/narracao.wav` e `audio/envelopes.json` para lip-sync)
 - **Áudio avulso:** `~/venv-kokoro/bin/python audio/tts.py "Olá, este é um teste." audio/teste.wav`
 - **Vídeo (mudo, sincronizado com `audio/cena_XX.wav`):** `cd video && node render.mjs` (valida o roteiro e envia frames `rawvideo` direto ao `ffmpeg`, gerando `video/video.mp4` sem arquivos temporários)
 

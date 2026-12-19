@@ -98,22 +98,33 @@ function drawEyes(ctx, cx, headY, rx = 16, ry = -8, radius = 5, t = 0) {
   ctx.fill();
 }
 
+function drawTalkMouth(ctx, cx, headY, mouth, yOffset = 18, maxRx = 12, maxRy = 10) {
+  const rx = 6 + (maxRx - 6) * mouth;
+  const ry = 2 + (maxRy - 2) * mouth;
+  ctx.fillStyle = "#000";
+  ctx.beginPath();
+  ctx.ellipse(cx, headY + yOffset, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 export const EXPRESSOES = {
-  neutro(ctx, cx, headY, t) {
+  neutro(ctx, cx, headY, t, mouth = 0) {
     drawEyes(ctx, cx, headY, 16, -8, 5, t);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 18, 12, 9);
     ctx.lineWidth = 4;
     line(ctx, cx - 14, headY + 18, cx + 14, headY + 18);
   },
 
-  feliz(ctx, cx, headY, t) {
+  feliz(ctx, cx, headY, t, mouth = 0) {
     drawEyes(ctx, cx, headY, 16, -8, 5, t);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 18, 14, 10);
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(cx, headY + 10, 17, 0.2 * Math.PI, 0.8 * Math.PI);
     ctx.stroke();
   },
 
-  euforico(ctx, cx, headY) {
+  euforico(ctx, cx, headY, t, mouth = 0) {
     // Olhos em arco feliz
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -122,6 +133,7 @@ export const EXPRESSOES = {
     ctx.beginPath();
     ctx.arc(cx + 16, headY - 4, 8, Math.PI, 0);
     ctx.stroke();
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, Math.max(0.5, mouth), 18, 17, 13);
     // Sorriso aberto
     ctx.fillStyle = "#000";
     ctx.beginPath();
@@ -130,32 +142,35 @@ export const EXPRESSOES = {
     ctx.fill();
   },
 
-  confiante(ctx, cx, headY, t) {
+  confiante(ctx, cx, headY, t, mouth = 0) {
     drawEyes(ctx, cx, headY, 16, -8, 4.5, t);
     ctx.lineWidth = 4;
     // Sobrancelhas leves
     line(ctx, cx - 24, headY - 20, cx - 8, headY - 17);
     line(ctx, cx + 8, headY - 17, cx + 24, headY - 20);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx + 2, headY, mouth, 18, 12, 9);
     // Meio sorriso
     ctx.beginPath();
     ctx.arc(cx + 2, headY + 9, 15, 0.15 * Math.PI, 0.7 * Math.PI);
     ctx.stroke();
   },
 
-  triste(ctx, cx, headY, t) {
+  triste(ctx, cx, headY, t, mouth = 0) {
     drawEyes(ctx, cx, headY, 16, -8, 5, t);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 21, 11, 8);
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(cx, headY + 30, 15, 1.2 * Math.PI, 1.8 * Math.PI);
     ctx.stroke();
   },
 
-  preocupado(ctx, cx, headY, t) {
+  preocupado(ctx, cx, headY, t, mouth = 0) {
     drawEyes(ctx, cx, headY, 16, -8, 5, t);
     ctx.lineWidth = 4;
     // Sobrancelhas inclinadas
     line(ctx, cx - 25, headY - 16, cx - 8, headY - 23);
     line(ctx, cx + 8, headY - 23, cx + 25, headY - 16);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 20, 11, 8);
     // Boca ondulada
     ctx.beginPath();
     ctx.moveTo(cx - 16, headY + 20);
@@ -164,12 +179,13 @@ export const EXPRESSOES = {
     ctx.stroke();
   },
 
-  surpreso(ctx, cx, headY, t) {
+  surpreso(ctx, cx, headY, t, mouth = 0) {
     drawEyes(ctx, cx, headY, 16, -10, 6, t);
     ctx.lineWidth = 4;
     // Sobrancelhas altas
     line(ctx, cx - 24, headY - 26, cx - 8, headY - 29);
     line(ctx, cx + 8, headY - 29, cx + 24, headY - 26);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 19, 11, 13);
     // Boca em "O"
     ctx.beginPath();
     ctx.ellipse(cx, headY + 19, 10, 13, 0, 0, Math.PI * 2);
@@ -334,7 +350,7 @@ export function drawProgressBar(ctx, width, progress, acento = "#2563eb") {
   ctx.fillRect(0, 0, Math.max(0, Math.min(1, progress)) * width, h);
 }
 
-export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 1030 }) {
+export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 1030, mouth = 0 }) {
   const walkX = pose === "andando" ? x - 120 + p * 240 : x;
   const shakeX = pose === "desespero" ? Math.sin(t * 28) * 3 : 0;
   const bob =
@@ -390,7 +406,7 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
 
   // Expressão facial
   const drawFace = EXPRESSOES[expressao] ?? EXPRESSOES.neutro;
-  drawFace(ctx, cx, headY, t);
+  drawFace(ctx, cx, headY, t, mouth);
 
   // Acessório opcional (cabeça, rosto ou mão)
   const drawAcc = acessorio && ACESSORIOS[acessorio];
