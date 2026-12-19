@@ -4,17 +4,18 @@ Instruções para agentes que trabalham neste repositório.
 
 ## Objetivo
 
-Gerar `video/video.mp4` (e narração em `audio/*.wav`) a partir de `roteiro.json` na raiz, com o menor código possível.
+Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`) seguindo a ordem: `roteiro.json` → áudio → vídeo → união áudio + vídeo, com o menor código possível.
 
 ## Fluxo
 
-1. `roteiro.json` (alvo na raiz; atualmente em `video/roteiro.json`): lista de cenas `{texto, pose, expressao, cenario, segundos}` (`expressao`, `cenario` e `x` opcionais).
-2. Vídeo (`video/`):
+1. `roteiro.json` (raiz): lista de cenas `{texto, pose, expressao, cenario, segundos}` (`expressao`, `cenario`, `x` e `segundos` opcionais; `segundos` é fallback quando não há áudio).
+2. Áudio (`audio/`):
+   - `audio/tts.py` (Python `~/venv-kokoro`, `kokoro_onnx` + `soundfile` + `numpy`): sem argumentos, carrega o modelo Kokoro uma única vez, gera `audio/cena_XX.wav` (com pausa de `0.3s` ao final) e concatena em `audio/narracao.wav`. Com 2 argumentos (`"<texto>" <saida>.wav`), mantém o modo avulso. Voz `pm_alex` (`pt-br`, `speed=1.0`), modelos em `/root/kokoro/`.
+3. Vídeo (`video/`):
    - `video/lib.mjs`: biblioteca reutilizável de `POSES`, `EXPRESSOES`, `CENARIOS`, `drawStickman` e `drawSubtitle`.
-   - `video/render.mjs` (Node ESM, `@napi-rs/canvas`): desenha `1280x720`, fundo branco, cenário, stickman preto e legenda. Salva PNGs em `video/frames/`.
-   - `ffmpeg`: converte `frames/frame_%05d.png` (`30 fps`, `libx264`, `yuv420p`) em `video/video.mp4`.
-3. Áudio (`audio/`):
-   - `audio/tts.py` (Python `~/venv-kokoro`, `kokoro_onnx` + `soundfile`): sintetiza texto em `.wav` com voz `pm_alex` (`pt-br`, `speed=1.0`), modelos em `/root/kokoro/`.
+   - `video/render.mjs` (Node ESM, `@napi-rs/canvas`): lê `../roteiro.json`, mede a duração real de cada `../audio/cena_XX.wav` via `ffprobe` (acumulando tempo para evitar drift), desenha `1280x720`, fundo branco, cenário, stickman preto e legenda em `video/frames/`, e chama `ffmpeg` (`30 fps`, `libx264`, `yuv420p`) para gerar `video/video.mp4`.
+4. União (`gerar.sh` na raiz):
+   - `ffmpeg -y -i video/video.mp4 -i audio/narracao.wav -c:v copy -c:a aac -shortest video.mp4`.
 
 ## Regras
 
@@ -24,8 +25,10 @@ Gerar `video/video.mp4` (e narração em `audio/*.wav`) a partir de `roteiro.jso
 - Expressões suportadas: `neutro`, `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`.
 - Cenários suportados: `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`.
 - Comandos de execução:
+  - Pipeline completo (etapas 2 → 3 → 4): `./gerar.sh` (ou `bash gerar.sh`)
+  - Áudio lote: `~/venv-kokoro/bin/python audio/tts.py`
+  - Áudio avulso: `~/venv-kokoro/bin/python audio/tts.py "<texto>" audio/<saida>.wav`
   - Vídeo: `cd video && node render.mjs`
-  - Áudio: `~/venv-kokoro/bin/python audio/tts.py "<texto>" audio/<saida>.wav`
 
 ## Divisão de documentação
 

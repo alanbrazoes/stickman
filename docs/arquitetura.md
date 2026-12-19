@@ -1,43 +1,52 @@
 # Arquitetura do Pipeline
 
-Visão técnica do funcionamento atual de [`video/render.mjs`](../video/render.mjs) e [`audio/tts.py`](../audio/tts.py).
+Visão técnica do funcionamento de [`gerar.sh`](../gerar.sh), [`audio/tts.py`](../audio/tts.py) e [`video/render.mjs`](../video/render.mjs).
 
-## Fluxo
-
-### Vídeo
+## Fluxo completo (4 etapas)
 
 ```text
-roteiro.json -> video/render.mjs + video/lib.mjs (@napi-rs/canvas) -> video/frames/frame_XXXXX.png -> ffmpeg -> video/video.mp4
+1. roteiro.json (raiz)
+   -> 2. audio/tts.py -> audio/cena_XX.wav (+ 0.3s silêncio) + audio/narracao.wav
+   -> 3. video/render.mjs + video/lib.mjs (@napi-rs/canvas) -> video/frames/frame_XXXXX.png -> video/video.mp4
+   -> 4. ffmpeg (-c:v copy -c:a aac -shortest) -> video.mp4 (raiz)
 ```
 
-1. Lê `roteiro.json` como array JSON (alvo na raiz; atualmente `video/render.mjs` lê `video/roteiro.json`).
+### Áudio (`audio/tts.py`)
+
+- Carrega `Kokoro("/root/kokoro/kokoro-v1.0.onnx", "/root/kokoro/voices-v1.0.bin")` uma única vez.
+- **Modo lote (sem argumentos):** lê `roteiro.json` na raiz, sintetiza cada cena (`voice="pm_alex"`, `speed=1.0`, `lang="pt-br"`), adiciona `PAUSA_S = 0.3`s de silêncio ao final de cada cena, salva `audio/cena_00.wav`, `audio/cena_01.wav`, ..., e concatena tudo em `audio/narracao.wav`.
+- **Modo avulso (2 argumentos):** recebe `sys.argv[1]` (texto) e `sys.argv[2]` (caminho do `.wav`).
+- Exemplo avulso: `~/venv-kokoro/bin/python audio/tts.py "Olá, este é um teste." audio/teste.wav`.
+
+### Vídeo (`video/render.mjs`)
+
+1. Lê `../roteiro.json` como array JSON.
 2. Remove e recria o diretório `video/frames/` a cada execução.
-3. Renderiza cada cena quadro a quadro em um canvas `1280x720` a `30 fps` usando `CENARIOS`, `drawStickman` e `drawSubtitle` de `video/lib.mjs`, gravando cada PNG como `video/frames/frame_00000.png`.
-4. Chama `ffmpeg` via `execFileSync` para gerar `video/video.mp4`.
+3. Para cada cena `i`, obtém a duração real de `../audio/cena_XX.wav` via `ffprobe` (fallback para `cena.segundos` se o arquivo não existir).
+4. Acumula o tempo (`elapsed += duracao`) e calcula `total = Math.max(1, Math.round(elapsed * FPS) - frameIndex)` para evitar drift acumulado entre cenas.
+5. Renderiza cada cena quadro a quadro em um canvas `1280x720` a `30 fps` usando `CENARIOS`, `drawStickman` e `drawSubtitle` de `video/lib.mjs`, gravando `video/frames/frame_00000.png`.
+6. Chama `ffmpeg` via `execFileSync` para gerar `video/video.mp4` (mudo).
 
-### Áudio
+### União (`gerar.sh`)
+
+Junta `video/video.mp4` e `audio/narracao.wav` em `video.mp4` na raiz sem re-encodar o vídeo:
 
 ```text
-texto (CLI) -> audio/tts.py (kokoro_onnx + soundfile) -> audio/*.wav
+ffmpeg -y -i video/video.mp4 -i audio/narracao.wav -c:v copy -c:a aac -shortest video.mp4
 ```
-
-- Recebe dois argumentos posicionais: `sys.argv[1]` (texto) e `sys.argv[2]` (caminho do `.wav` de saída).
-- Carrega `Kokoro("/root/kokoro/kokoro-v1.0.onnx", "/root/kokoro/voices-v1.0.bin")`.
-- Gera áudio com `voice="pm_alex"`, `speed=1.0`, `lang="pt-br"`.
-- Exemplo: `~/venv-kokoro/bin/python audio/tts.py "Olá, este é um teste." audio/teste.wav`.
 
 ## Esquema de `roteiro.json`
 
 Cada item do array representa uma cena:
 
-| Campo       | Tipo     | Obrigatório | Descrição                                                                      |
-| ----------- | -------- | ----------- | ------------------------------------------------------------------------------ |
-| `texto`     | `string` | sim         | Legenda exibida na parte inferior (`y = HEIGHT - 62`), centralizada            |
-| `pose`      | `string` | sim         | Chave em `POSES` (fallback: `parado`)                                          |
-| `expressao` | `string` | não         | Chave em `EXPRESSOES` (fallback: `neutro`)                                     |
-| `cenario`   | `string` | não         | Chave em `CENARIOS` (sem cenário, o stickman fica centralizado)                |
-| `x`         | `number` | não         | Posição horizontal base do stickman (padrão: `340` com cenário, `640` sem)     |
-| `segundos`  | `number` | sim         | Duração da cena; mínimo de 1 frame (`Math.max(1, Math.round(segundos * FPS))`) |
+| Campo       | Tipo     | Obrigatório | Descrição                                                                          |
+| ----------- | -------- | ----------- | ---------------------------------------------------------------------------------- |
+| `texto`     | `string` | sim         | Narração (TTS) e legenda exibida na parte inferior (`y = HEIGHT - 62`), centralizada |
+| `pose`      | `string` | sim         | Chave em `POSES` (fallback: `parado`)                                              |
+| `expressao` | `string` | não         | Chave em `EXPRESSOES` (fallback: `neutro`)                                         |
+| `cenario`   | `string` | não         | Chave em `CENARIOS` (sem cenário, o stickman fica centralizado)                    |
+| `x`         | `number` | não         | Posição horizontal base do stickman (padrão: `340` com cenário, `640` sem)         |
+| `segundos`  | `number` | não         | Duração fallback caso não exista `audio/cena_XX.wav` correspondente                |
 
 ## Parâmetros de renderização
 
