@@ -1,0 +1,5 @@
+[
+  { "texto": "Olá! Bem-vindo ao vídeo.", "pose": "acenando", "segundos": 2 },
+  { "texto": "Vamos caminhar até o próximo ponto.", "pose": "andando", "segundos": 2 },
+  { "texto": "Veja este detalhe importante!", "pose": "apontando", "segundos": 2 }
+]
