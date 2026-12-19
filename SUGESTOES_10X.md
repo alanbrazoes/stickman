@@ -57,7 +57,7 @@ Priorizadas por custo-benefício em `aarch64` / Termux:
 | :----- | :-------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
 | [x]    | **Fontes `.ttf` livres (`video/fonts/Poppins-Bold.ttf`)**                                                             | Altíssima, 0 dependências (carregadas via `GlobalFonts.registerFromPath` do `@napi-rs/canvas`) | Legendas e textos de cenário com aparência profissional imediata.                                              |
 | [x]    | **Pacote pequeno de SFX CC0 (5–10 `.wav`)** — _whoosh, pop, coin, glitch, ding, impact_ (sintetizados localmente)          | Altíssima, apenas arquivos estáticos em `audio/sfx/`                                           | Sincronia audiovisual nas trocas de cena e piadas. É o maior salto percebido de qualidade depois da voz.       |
-| [x]    | **`roughjs`** (`npm i roughjs`, instalado na raiz `package.json`)                                                     | Alta, JS puro e leve                                                                           | Estilo de traço "desenhado à mão / quadro branco" nos cenários e props, combinando perfeitamente com stickman. |
+| [x]    | **`roughjs`** (`npm i roughjs`, instalado em `video/package.json`)                                                     | Alta, JS puro e leve                                                                           | Estilo de traço "desenhado à mão / quadro branco" nos cenários e props, combinando perfeitamente com stickman. |
 | [ ]    | **`whisper.cpp`** (ou `faster-whisper` se houver wheel `aarch64` estável)                                             | Média/Alta (prefira `whisper.cpp` compilado leve com modelo `base`/`small`)                    | Timestamps exatos _palavra por palavra_ para legendas karaokê 100% sincronizadas com a voz do Kokoro.          |
 | [x]    | **Uma trilha loop CC0/royalty-free** em `audio/bgm.mp3` (loop ambiente 16s sintetizado localmente)                    | Altíssima, arquivo estático                                                                    | Clima contínuo misturado com _ducking_ no `ffmpeg`.                                                            |
 
@@ -77,10 +77,10 @@ Se quiser evoluir aos poucos sem quebrar o pipeline:
    - [x] Fundo creme com vinheta/grade leve, sombra no chão, respiração/piscar no stickman e _ease-out_ na entrada de cena.
    - [x] Normalização de voz (`loudnorm`) e silêncios mais curtos em `audio/tts.py` / `gerar.sh`.
 2. **Fase 2 — Ritmo e áudio "de canal grande":**
-   - [ ] Adicionar 5–8 SFX CC0 + campo opcional `sfx` no `roteiro.json`.
-   - [ ] Adicionar `bgm` opcional com `sidechaincompress` no `ffmpeg`.
-   - [ ] Lip-sync simples via envelope RMS do `cena_XX.wav`.
+   - [ ] Adicionar 5–8 SFX CC0 + campo opcional `sfx` no `roteiro.json`. _(Parcial: 6 SFX criados em `audio/sfx/`, falta integrar o campo `sfx` ao pipeline.)_
+   - [x] Adicionar `bgm` opcional com `sidechaincompress` no `ffmpeg`.
+   - [x] Lip-sync simples via envelope RMS do `cena_XX.wav`.
 3. **Fase 3 — Escala, velocidade e legendas exatas:**
-   - [ ] Pipe direto de `rawvideo` para `ffmpeg` (fim de `video/frames/`).
-   - [ ] Cache de TTS por hash do texto.
-   - [ ] `whisper.cpp` (ou alinhamento fino) para karaokê palavra por palavra + `roughjs` nos cenários novos.
+   - [x] Pipe direto de `rawvideo` para `ffmpeg` (fim de `video/frames/`).
+   - [x] Cache de TTS por hash do texto.
+   - [ ] `whisper.cpp` (ou alinhamento fino) para karaokê palavra por palavra + `roughjs` nos cenários novos. _(Parcial: `roughjs` instalado em `video/package.json`, ainda não usado em `video/lib.mjs`; `whisper.cpp` não instalado.)_
