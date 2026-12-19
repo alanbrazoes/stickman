@@ -47,12 +47,16 @@ def extract_envelope(samples, sr, fps=FPS):
 
 if len(sys.argv) == 3:
     k = load_kokoro()
-    samples, sr = k.create(sys.argv[1], voice=DEFAULT_VOICE, speed=DEFAULT_SPEED, lang="pt-br")
+    samples, sr = k.create(
+        sys.argv[1], voice=DEFAULT_VOICE, speed=DEFAULT_SPEED, lang="pt-br"
+    )
     sf.write(sys.argv[2], samples, sr)
     sys.exit(0)
 
 cenas = json.loads((ROOT / "roteiro.json").read_text(encoding="utf-8"))
-cache = json.loads(CACHE_FILE.read_text(encoding="utf-8")) if CACHE_FILE.exists() else {}
+cache = (
+    json.loads(CACHE_FILE.read_text(encoding="utf-8")) if CACHE_FILE.exists() else {}
+)
 new_cache = {}
 envelopes = []
 partes = []
@@ -66,7 +70,9 @@ for i, cena in enumerate(cenas):
     texto = cena["texto"]
     key = f"cena_{i:02d}"
     wav_path = AUDIO_DIR / f"{key}.wav"
-    digest = hashlib.sha1(f"{voice}|{speed}|{pausa}|{texto}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha1(
+        f"{voice}|{speed}|{pausa}|{texto}".encode("utf-8")
+    ).hexdigest()
 
     if wav_path.exists() and cache.get(key) == digest:
         samples, sr = sf.read(wav_path, dtype="float32")
@@ -77,7 +83,9 @@ for i, cena in enumerate(cenas):
         samples, sr = k.create(texto, voice=voice, speed=speed, lang="pt-br")
         samples = trim_silence(samples, sr)
         if pausa > 0:
-            samples = np.concatenate([samples, np.zeros(int(sr * pausa), dtype=samples.dtype)])
+            samples = np.concatenate(
+                [samples, np.zeros(int(sr * pausa), dtype=samples.dtype)]
+            )
         sf.write(wav_path, samples, sr)
         print(f"[tts]   {key}.wav ({voice}, {speed}x)")
 

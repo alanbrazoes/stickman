@@ -25,6 +25,7 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
 - **Biblioteca persistente (`video/lib.mjs`):** sempre que um vídeo precisar de nova pose, expressão ou cenário que ainda não exista, implemente-o de forma reutilizável em `video/lib.mjs` (sem hardcodar em `video/render.mjs` e sem apagar elementos existentes) para que fique salvo para os próximos vídeos.
 - Poses suportadas: `parado`, `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`, `segurando`.
 - Skill de roteiros: `.agents/skills/gerar-roteiro/SKILL.md` (formato vertical 9:16, 30–45s).
+- Skill de áudio: `.agents/skills/gerar-audio/SKILL.md` (TTS Kokoro em lote e avulso, cache, envelopes e trilha).
 - Expressões suportadas: `neutro`, `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`.
 - Acessórios suportados: `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`.
 - Cenários suportados: `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`.
