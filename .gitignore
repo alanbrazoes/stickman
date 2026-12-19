@@ -1,3 +1,4 @@
+*.wav
 frames/
 node_modules
 *.mp4

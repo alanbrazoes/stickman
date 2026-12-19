@@ -1,25 +1,26 @@
 # Stickman
 
-Gera um vídeo `video.mp4` com um personagem stickman animado e legendas a partir de um arquivo `roteiro.json`.
+Gera um vídeo `video/video.mp4` com personagem stickman animado, legendas e narração em áudio (`audio/*.wav`) a partir de `roteiro.json`.
 
-Roda localmente com Node.js e `ffmpeg` (inclusive em Termux/proot, aarch64), sem Docker nem interface gráfica.
+Roda localmente com Node.js, `ffmpeg` e Python (inclusive em Termux/proot, aarch64), sem Docker nem interface gráfica.
 
 ## Pré-requisitos
 
 - Node.js (com suporte a ESM / `.mjs`)
 - `ffmpeg` disponível no `PATH`
+- Python em `~/venv-kokoro` com `kokoro_onnx` e `soundfile` + modelos em `/root/kokoro/` (`kokoro-v1.0.onnx` e `voices-v1.0.bin`)
 
 ## Instalação
 
 ```bash
-npm install
+cd video && npm install
 ```
 
-A única dependência é `@napi-rs/canvas`.
+A única dependência Node é `@napi-rs/canvas`.
 
 ## Como usar
 
-1. Edite [`roteiro.json`](roteiro.json) com a lista de cenas (`expressao`, `cenario` e `x` são opcionais):
+1. Edite `roteiro.json` na raiz com a lista de cenas (`expressao`, `cenario` e `x` são opcionais) — *atualmente o arquivo ainda está em [`video/roteiro.json`](video/roteiro.json) até a sincronização com o áudio*:
 
 ```json
 [
@@ -33,15 +34,21 @@ A única dependência é `@napi-rs/canvas`.
 ]
 ```
 
-2. Execute o renderizador:
+2. Renderize o vídeo:
 
 ```bash
-node render.mjs
+cd video && node render.mjs
 ```
 
-Os frames PNG são salvos em `frames/` e o vídeo final é gerado em `video.mp4`.
+Os frames PNG são salvos em `video/frames/` e o vídeo final é gerado em `video/video.mp4`.
 
-## Biblioteca (`lib.mjs`)
+3. Gere áudio (TTS com Kokoro):
+
+```bash
+~/venv-kokoro/bin/python audio/tts.py "Olá, este é um teste." audio/teste.wav
+```
+
+## Biblioteca (`video/lib.mjs`)
 
 Elementos reutilizáveis entre cenas:
 
