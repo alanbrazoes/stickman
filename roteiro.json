@@ -1,6 +1,6 @@
 [
   {
-    "texto": "E se cada real gasto voltasse em dobro?",
+    "texto": "E se a Nvidia sumisse do mapa amanhã?",
     "pose": "apontando",
     "expressao": "surpreso",
     "acessorio": "interrogacao",
@@ -8,103 +8,103 @@
     "segundos": 2.5
   },
   {
-    "texto": "Ele comprou um café e ganhou dois!",
-    "pose": "segurando",
-    "expressao": "feliz",
-    "acessorio": "cafe",
-    "cenario": "cafeteria",
+    "texto": "De repente, nenhuma placa nova chega às lojas.",
+    "pose": "pensando",
+    "expressao": "preocupado",
+    "acessorio": "interrogacao",
+    "cenario": "mesa_trade",
     "segundos": 2.5
   },
   {
-    "texto": "Testou com um tênis novo.",
-    "pose": "segurando",
-    "expressao": "confiante",
-    "acessorio": "sacola",
-    "cenario": "loja_tenis",
+    "texto": "Os games travam no modo batata.",
+    "pose": "desespero",
+    "expressao": "triste",
+    "acessorio": "suor",
+    "cenario": "erro_sistema",
     "segundos": 2
   },
   {
-    "texto": "O saldo disparou na hora!",
+    "texto": "E quase toda IA do planeta para.",
+    "pose": "desespero",
+    "expressao": "surpreso",
+    "acessorio": "suor",
+    "cenario": "banco_alerta",
+    "segundos": 2.5
+  },
+  {
+    "texto": "Simulações de foguetes e remédios atrasam.",
+    "pose": "apontando",
+    "expressao": "preocupado",
+    "acessorio": "suor",
+    "cenario": "espaco_foguete",
+    "segundos": 2.5
+  },
+  {
+    "texto": "Na bolsa, trilhões evaporam em minutos.",
+    "pose": "desespero",
+    "expressao": "triste",
+    "acessorio": "suor",
+    "cenario": "bolsa_queda",
+    "segundos": 2.5
+  },
+  {
+    "texto": "Uma placa usada vira artigo de luxo!",
     "pose": "segurando",
     "expressao": "euforico",
     "acessorio": "dinheiro",
-    "cenario": "bolsa_alta",
-    "segundos": 2
+    "cenario": "cofre_moedas",
+    "segundos": 2.5
   },
   {
-    "texto": "Aí comprou carro e mansão.",
+    "texto": "Gente trocando carro por placa de vídeo.",
     "pose": "parado",
     "expressao": "confiante",
     "acessorio": "oculos_escuros",
     "cenario": "garagem_luxo",
+    "segundos": 2.5
+  },
+  {
+    "texto": "Mas aí vem a reviravolta.",
+    "pose": "andando",
+    "expressao": "surpreso",
+    "acessorio": "interrogacao",
+    "cenario": "montanha_russa",
     "segundos": 2
   },
   {
-    "texto": "Depois lançou até um foguete!",
+    "texto": "As rivais disparam tentando ocupar o trono!",
     "pose": "comemorando",
     "expressao": "euforico",
     "acessorio": "coroa",
-    "cenario": "espaco_foguete",
-    "segundos": 2
+    "cenario": "bolsa_alta",
+    "segundos": 2.5
   },
   {
-    "texto": "Rico infinito, sem esforço.",
-    "pose": "acenando",
-    "expressao": "euforico",
-    "acessorio": "coroa",
-    "cenario": "cofre_moedas",
-    "segundos": 2
-  },
-  {
-    "texto": "Mas o banco percebeu o bug.",
+    "texto": "Só que produzir chip leva anos.",
     "pose": "pensando",
-    "expressao": "preocupado",
-    "acessorio": "interrogacao",
-    "cenario": "banco_alerta",
-    "segundos": 2
-  },
-  {
-    "texto": "O dinheiro brotava sem parar na tela.",
-    "pose": "apontando",
     "expressao": "preocupado",
     "acessorio": "suor",
     "cenario": "mesa_trade",
     "segundos": 2.5
   },
   {
-    "texto": "Até que o sistema travou!",
-    "pose": "desespero",
-    "expressao": "surpreso",
-    "acessorio": "suor",
-    "cenario": "erro_sistema",
-    "segundos": 2
-  },
-  {
-    "texto": "Agora cada gasto cobra o dobro!",
-    "pose": "desespero",
-    "expressao": "triste",
-    "acessorio": "suor",
-    "cenario": "bolsa_queda",
-    "segundos": 2
-  },
-  {
-    "texto": "De bilionário a devedor num segundo.",
-    "pose": "parado",
-    "expressao": "triste",
+    "texto": "A tecnologia vira uma montanha-russa.",
+    "pose": "acenando",
+    "expressao": "preocupado",
     "acessorio": "suor",
     "cenario": "montanha_russa",
     "segundos": 2.5
   },
   {
-    "texto": "Olhou pro café e pensou duas vezes.",
+    "texto": "E até o bot da cafeteria pifa.",
     "pose": "segurando",
-    "expressao": "preocupado",
+    "expressao": "triste",
     "acessorio": "cafe",
     "cenario": "cafeteria",
     "segundos": 2.5
   },
   {
-    "texto": "E aí, você compraria o quê primeiro?",
+    "texto": "Você aguentaria um mundo sem placa verde?",
     "pose": "apontando",
     "expressao": "confiante",
     "acessorio": "interrogacao",

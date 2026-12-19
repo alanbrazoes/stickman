@@ -1,7 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createCanvas } from "@napi-rs/canvas";
-import { CENARIOS, drawStickman, drawSubtitle } from "./lib.mjs";
+import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
+import { CENARIOS, drawBackground, drawStickman, drawSubtitle } from "./lib.mjs";
+
+if (existsSync("fonts/Poppins-Bold.ttf")) {
+  GlobalFonts.registerFromPath("fonts/Poppins-Bold.ttf", "Poppins");
+}
 
 const WIDTH = 720;
 const HEIGHT = 1280;
@@ -42,8 +46,7 @@ for (let idx = 0; idx < cenas.length; idx++) {
     const t = i / FPS;
     const p = i / Math.max(1, total - 1);
 
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    drawBackground(ctx, WIDTH, HEIGHT);
 
     if (drawCenario) drawCenario(ctx, t, p, WIDTH, HEIGHT);
 

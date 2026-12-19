@@ -1,5 +1,7 @@
 // Biblioteca reutilizável de movimentos (poses), expressões faciais e cenários.
 
+const FONT_FAMILY = "Poppins, sans-serif";
+
 function line(ctx, x1, y1, x2, y2) {
   ctx.beginPath();
   ctx.moveTo(x1, y1);
@@ -81,7 +83,14 @@ export const POSES = {
   },
 };
 
-function drawEyes(ctx, cx, headY, rx = 16, ry = -8, radius = 5) {
+function drawEyes(ctx, cx, headY, rx = 16, ry = -8, radius = 5, t = 0) {
+  const blinking = (t + 0.7) % 2.9 < 0.11;
+  if (blinking) {
+    ctx.lineWidth = 4;
+    line(ctx, cx - rx - radius, headY + ry, cx - rx + radius, headY + ry);
+    line(ctx, cx + rx - radius, headY + ry, cx + rx + radius, headY + ry);
+    return;
+  }
   ctx.fillStyle = "#000";
   ctx.beginPath();
   ctx.arc(cx - rx, headY + ry, radius, 0, Math.PI * 2);
@@ -90,14 +99,14 @@ function drawEyes(ctx, cx, headY, rx = 16, ry = -8, radius = 5) {
 }
 
 export const EXPRESSOES = {
-  neutro(ctx, cx, headY) {
-    drawEyes(ctx, cx, headY);
+  neutro(ctx, cx, headY, t) {
+    drawEyes(ctx, cx, headY, 16, -8, 5, t);
     ctx.lineWidth = 4;
     line(ctx, cx - 14, headY + 18, cx + 14, headY + 18);
   },
 
-  feliz(ctx, cx, headY) {
-    drawEyes(ctx, cx, headY);
+  feliz(ctx, cx, headY, t) {
+    drawEyes(ctx, cx, headY, 16, -8, 5, t);
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(cx, headY + 10, 17, 0.2 * Math.PI, 0.8 * Math.PI);
@@ -121,8 +130,8 @@ export const EXPRESSOES = {
     ctx.fill();
   },
 
-  confiante(ctx, cx, headY) {
-    drawEyes(ctx, cx, headY, 16, -8, 4.5);
+  confiante(ctx, cx, headY, t) {
+    drawEyes(ctx, cx, headY, 16, -8, 4.5, t);
     ctx.lineWidth = 4;
     // Sobrancelhas leves
     line(ctx, cx - 24, headY - 20, cx - 8, headY - 17);
@@ -133,16 +142,16 @@ export const EXPRESSOES = {
     ctx.stroke();
   },
 
-  triste(ctx, cx, headY) {
-    drawEyes(ctx, cx, headY);
+  triste(ctx, cx, headY, t) {
+    drawEyes(ctx, cx, headY, 16, -8, 5, t);
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(cx, headY + 30, 15, 1.2 * Math.PI, 1.8 * Math.PI);
     ctx.stroke();
   },
 
-  preocupado(ctx, cx, headY) {
-    drawEyes(ctx, cx, headY);
+  preocupado(ctx, cx, headY, t) {
+    drawEyes(ctx, cx, headY, 16, -8, 5, t);
     ctx.lineWidth = 4;
     // Sobrancelhas inclinadas
     line(ctx, cx - 25, headY - 16, cx - 8, headY - 23);
@@ -155,8 +164,8 @@ export const EXPRESSOES = {
     ctx.stroke();
   },
 
-  surpreso(ctx, cx, headY) {
-    drawEyes(ctx, cx, headY, 16, -10, 6);
+  surpreso(ctx, cx, headY, t) {
+    drawEyes(ctx, cx, headY, 16, -10, 6, t);
     ctx.lineWidth = 4;
     // Sobrancelhas altas
     line(ctx, cx - 24, headY - 26, cx - 8, headY - 29);
@@ -249,7 +258,7 @@ export const ACESSORIOS = {
     ctx.fillRect(x - 26, y - 24, 52, 28);
     ctx.strokeRect(x - 26, y - 24, 52, 28);
     ctx.fillStyle = "#14532d";
-    ctx.font = "bold 20px sans-serif";
+    ctx.font = `bold 20px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("$", x, y - 3);
   },
@@ -269,11 +278,45 @@ export const ACESSORIOS = {
   interrogacao(ctx, { cx, headY, t }) {
     const floatY = Math.sin(t * 5) * 6;
     ctx.fillStyle = "#2563eb";
-    ctx.font = "bold 62px sans-serif";
+    ctx.font = `bold 62px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("?", cx + 52, headY - 46 + floatY);
   },
 };
+
+export function drawBackground(ctx, width, height) {
+  ctx.fillStyle = "#faf8f5";
+  ctx.fillRect(0, 0, width, height);
+
+  // Grade sutil estilo caderno/editorial
+  ctx.strokeStyle = "rgba(148, 136, 118, 0.12)";
+  ctx.lineWidth = 1;
+  const step = 48;
+  ctx.beginPath();
+  for (let x = step; x < width; x += step) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+  }
+  for (let y = step; y < height; y += step) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+  }
+  ctx.stroke();
+
+  // Vinheta suave nas bordas
+  const grad = ctx.createRadialGradient(
+    width / 2,
+    height * 0.45,
+    width * 0.25,
+    width / 2,
+    height * 0.5,
+    height * 0.65,
+  );
+  grad.addColorStop(0, "rgba(250, 248, 245, 0)");
+  grad.addColorStop(1, "rgba(120, 108, 92, 0.16)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+}
 
 export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 1030 }) {
   const walkX = pose === "andando" ? x - 120 + p * 240 : x;
@@ -284,12 +327,32 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
       : pose === "comemorando"
         ? -Math.abs(Math.sin(t * 8)) * 18
         : 0;
+  const breath = Math.sin(t * 2.8) * 2.5;
+
+  // Ease-out suave (leve overshoot) na entrada de cada cena
+  const enterT = Math.min(1, t / 0.18);
+  const c1 = 1.7;
+  const c3 = c1 + 1;
+  const easeOut = 1 + c3 * Math.pow(enterT - 1, 3) + c1 * Math.pow(enterT - 1, 2);
+  const enterScale = 0.92 + 0.08 * easeOut;
 
   const cx = walkX + shakeX;
   const hipY = baseY - 130 + bob;
-  const neckY = hipY - 135;
+  const neckY = hipY - 135 + breath;
   const headY = neckY - 48;
   const sY = neckY + 25;
+
+  // Sombra suave no chão
+  const shadowScale = Math.max(0.75, 1 + bob / 90);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.12)";
+  ctx.beginPath();
+  ctx.ellipse(cx, baseY + 4, 58 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(cx, baseY);
+  ctx.scale(enterScale, enterScale);
+  ctx.translate(-cx, -baseY);
 
   ctx.strokeStyle = "#000";
   ctx.lineWidth = 14;
@@ -316,6 +379,8 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
   // Acessório opcional (cabeça, rosto ou mão)
   const drawAcc = acessorio && ACESSORIOS[acessorio];
   if (drawAcc) drawAcc(ctx, { cx, headY, sY, hipY, t, p });
+
+  ctx.restore();
 }
 
 // --- Helpers de cenários ---
@@ -341,7 +406,7 @@ function drawChartBox(ctx, x, y, w, h, title) {
 
   if (title) {
     ctx.fillStyle = "#1e293b";
-    ctx.font = "bold 24px sans-serif";
+    ctx.font = `bold 24px ${FONT_FAMILY}`;
     ctx.textAlign = "left";
     ctx.fillText(title, x + 20, y + 38);
   }
@@ -399,12 +464,12 @@ export const CENARIOS = {
     ctx.stroke();
 
     ctx.fillStyle = "#78350f";
-    ctx.font = "bold 80px sans-serif";
+    ctx.font = `bold 80px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("$", cx, cy + 28);
 
     ctx.fillStyle = "#16a34a";
-    ctx.font = "bold 38px sans-serif";
+    ctx.font = `bold 38px ${FONT_FAMILY}`;
     ctx.fillText("▲ +12%", cx - 170, 210 - floatY * 0.5);
     ctx.fillStyle = "#dc2626";
     ctx.fillText("▼ -8%", cx + 170, 440 + floatY * 0.5);
@@ -526,7 +591,7 @@ export const CENARIOS = {
     ctx.fillStyle = "#78350f";
     ctx.fillRect(190, 120, 340, 74);
     ctx.fillStyle = "#fef3c7";
-    ctx.font = "bold 40px sans-serif";
+    ctx.font = `bold 40px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("CAFÉ", width / 2, 172);
     // Balcão
@@ -555,7 +620,7 @@ export const CENARIOS = {
     }
     // Etiqueta +2
     ctx.fillStyle = "#16a34a";
-    ctx.font = "bold 44px sans-serif";
+    ctx.font = `bold 44px ${FONT_FAMILY}`;
     ctx.fillText("x2", 520, 340);
   },
 
@@ -591,7 +656,7 @@ export const CENARIOS = {
     ctx.fillRect(222, 368 + bounce, 266, 16);
     // Etiqueta de saldo
     ctx.fillStyle = "#16a34a";
-    ctx.font = "bold 40px sans-serif";
+    ctx.font = `bold 40px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("+$", 520, 235);
   },
@@ -717,7 +782,7 @@ export const CENARIOS = {
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#78350f";
-      ctx.font = "bold 74px sans-serif";
+      ctx.font = `bold 74px ${FONT_FAMILY}`;
       ctx.textAlign = "center";
       ctx.fillText("!", width / 2, 382);
     }
@@ -741,7 +806,7 @@ export const CENARIOS = {
     line(ctx, width / 2 - 24 + shake, 251, width / 2 + 24 + shake, 299);
     line(ctx, width / 2 + 24 + shake, 251, width / 2 - 24 + shake, 299);
     ctx.fillStyle = "#991b1b";
-    ctx.font = "bold 46px sans-serif";
+    ctx.font = `bold 46px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("ERRO -2x", width / 2 + shake, 415);
   },
@@ -749,7 +814,7 @@ export const CENARIOS = {
 
 export function drawSubtitle(ctx, texto, width, height) {
   ctx.fillStyle = "#0f172a";
-  ctx.font = "bold 38px sans-serif";
+  ctx.font = `bold 38px ${FONT_FAMILY}`;
   ctx.textAlign = "center";
 
   const maxWidth = width - 80;

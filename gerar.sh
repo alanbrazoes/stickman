@@ -9,4 +9,5 @@ set -euo pipefail
 
 # 4. União áudio + vídeo -> video.mp4 na raiz
 ffmpeg -y -i video/video.mp4 -i audio/narracao.wav \
+  -af "highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11" \
   -c:v copy -c:a aac -shortest video.mp4

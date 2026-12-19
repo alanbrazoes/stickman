@@ -10,12 +10,12 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
 
 1. `roteiro.json` (raiz): lista de cenas `{texto, pose, expressao, acessorio, cenario, segundos}` (`expressao`, `acessorio`, `cenario`, `x` e `segundos` opcionais; `segundos` é fallback quando não há áudio).
 2. Áudio (`audio/`):
-   - `audio/tts.py` (Python `~/venv-kokoro`, `kokoro_onnx` + `soundfile` + `numpy`): sem argumentos, carrega o modelo Kokoro uma única vez, gera `audio/cena_XX.wav` (com pausa de `0.3s` ao final) e concatena em `audio/narracao.wav`. Com 2 argumentos (`"<texto>" <saida>.wav`), mantém o modo avulso. Voz `pm_alex` (`pt-br`, `speed=1.0`), modelos em `/root/kokoro/`.
+   - `audio/tts.py` (Python `~/venv-kokoro`, `kokoro_onnx` + `soundfile` + `numpy`): sem argumentos, carrega o modelo Kokoro uma única vez, apara silêncios mortos nas pontas, gera `audio/cena_XX.wav` (com pausa de `0.15s` ao final) e concatena em `audio/narracao.wav`. Com 2 argumentos (`"<texto>" <saida>.wav`), mantém o modo avulso. Voz `pm_alex` (`pt-br`, `speed=1.0`), modelos em `/root/kokoro/`.
 3. Vídeo (`video/`):
-   - `video/lib.mjs`: biblioteca reutilizável de `POSES`, `EXPRESSOES`, `ACESSORIOS`, `CENARIOS`, `drawStickman` e `drawSubtitle`.
-   - `video/render.mjs` (Node ESM, `@napi-rs/canvas`): lê `../roteiro.json`, mede a duração real de cada `../audio/cena_XX.wav` via `ffprobe` (acumulando tempo para evitar drift), desenha `720x1280` (9:16), fundo branco, cenário na metade superior, stickman preto centralizado e legenda com quebra de linha em `video/frames/`, e chama `ffmpeg` (`30 fps`, `libx264`, `yuv420p`) para gerar `video/video.mp4`.
+   - `video/lib.mjs`: biblioteca reutilizável de `POSES`, `EXPRESSOES`, `ACESSORIOS`, `CENARIOS`, `drawBackground`, `drawStickman` (com sombra, respiração, piscar e *ease-out* na entrada) e `drawSubtitle`.
+   - `video/render.mjs` (Node ESM, `@napi-rs/canvas`): lê `../roteiro.json`, registra `video/fonts/Poppins-Bold.ttf` (se existir), mede a duração real de cada `../audio/cena_XX.wav` via `ffprobe` (acumulando tempo para evitar drift), desenha `720x1280` (9:16), fundo creme com grade/vinheta sutil, cenário na metade superior, stickman preto centralizado e legenda com quebra de linha em `video/frames/`, e chama `ffmpeg` (`30 fps`, `libx264`, `yuv420p`) para gerar `video/video.mp4`.
 4. União (`gerar.sh` na raiz):
-   - `ffmpeg -y -i video/video.mp4 -i audio/narracao.wav -c:v copy -c:a aac -shortest video.mp4`.
+   - `ffmpeg -y -i video/video.mp4 -i audio/narracao.wav -af "highpass=f=80,loudnorm=I=-14:TP=-1.5:LRA=11" -c:v copy -c:a aac -shortest video.mp4`.
 
 ## Regras
 

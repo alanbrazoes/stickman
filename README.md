@@ -42,7 +42,7 @@ A única dependência Node é `@napi-rs/canvas`.
 
 Também é possível rodar as etapas separadamente:
 
-- **Áudio lote:** `~/venv-kokoro/bin/python audio/tts.py` (gera `audio/cena_XX.wav` com pausa de `0.3s` ao final e concatena em `audio/narracao.wav`)
+- **Áudio lote:** `~/venv-kokoro/bin/python audio/tts.py` (apara silêncios mortos nas pontas, gera `audio/cena_XX.wav` com pausa de `0.15s` ao final e concatena em `audio/narracao.wav`)
 - **Áudio avulso:** `~/venv-kokoro/bin/python audio/tts.py "Olá, este é um teste." audio/teste.wav`
 - **Vídeo (mudo, sincronizado com `audio/cena_XX.wav`):** `cd video && node render.mjs` (salva frames em `video/frames/` e `video/video.mp4`)
 
