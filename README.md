@@ -20,7 +20,7 @@ A única dependência Node é `@napi-rs/canvas`.
 
 ## Como usar
 
-1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir):
+1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `tema`, `fundo`, `acento`, `shake`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir):
 
 ```json
 [
@@ -29,6 +29,7 @@ A única dependência Node é `@napi-rs/canvas`.
     "pose": "comemorando",
     "expressao": "euforico",
     "cenario": "bolsa_alta",
+    "tema": "alta",
     "segundos": 2
   }
 ]
@@ -44,7 +45,7 @@ Também é possível rodar as etapas separadamente:
 
 - **Áudio lote:** `~/venv-kokoro/bin/python audio/tts.py` (apara silêncios mortos nas pontas, gera `audio/cena_XX.wav` com pausa de `0.15s` ao final e concatena em `audio/narracao.wav`)
 - **Áudio avulso:** `~/venv-kokoro/bin/python audio/tts.py "Olá, este é um teste." audio/teste.wav`
-- **Vídeo (mudo, sincronizado com `audio/cena_XX.wav`):** `cd video && node render.mjs` (salva frames em `video/frames/` e `video/video.mp4`)
+- **Vídeo (mudo, sincronizado com `audio/cena_XX.wav`):** `cd video && node render.mjs` (valida o roteiro e envia frames `rawvideo` direto ao `ffmpeg`, gerando `video/video.mp4` sem arquivos temporários)
 
 ## Biblioteca (`video/lib.mjs`)
 
@@ -54,6 +55,7 @@ Elementos reutilizáveis multi-tema entre cenas. Sempre que um vídeo precisar d
 - **Expressões:** `neutro` (fallback), `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`
 - **Acessórios:** `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`
 - **Cenários:** `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`
+- **Temas:** `neutro`, `alta`, `queda`, `alerta`, `luxo` (ou `fundo`/`acento` hexadecimais por cena)
 
 ## Documentação
 

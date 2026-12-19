@@ -22,10 +22,10 @@ Abaixo está o caminho de maior impacto, dividido entre **o que já dá para faz
 ### 2. Direção de câmera, paleta e ritmo (`video/render.mjs` e `video/lib.mjs`)
 
 - [x] **Trocar o `#fff` puro** por um fundo editorial suave (ex.: papel creme `#faf8f5` com grade bem sutil ou vinheta leve) — melhora imediatamente o visual no celular.
-- [ ] **Paleta coerente e destaque emocional:** permitir um fundo/acento opcional por cena (ex.: leve tom azul/verde em cenas de alta, vermelho/esuro em `erro_sistema` e `bolsa_queda`).
-- [ ] **Câmera viva:** _zoom_ lento (`1.0 -> 1.05`) durante a cena e _camera shake_ curto nas cenas de impacto (`desespero`, `erro_sistema`).
-- [ ] **Transições rápidas entre cenas:** _cross-fade_ curto ou _slide_ de 4–6 frames em vez de corte seco.
-- [ ] **Barra de progresso** fina no topo ou base para reforçar retenção em 9:16 (Reels/Shorts/TikTok).
+- [x] **Paleta coerente e destaque emocional:** permitir um fundo/acento opcional por cena (ex.: leve tom azul/verde em cenas de alta, vermelho/escuro em `erro_sistema` e `bolsa_queda`). _(Feito: `TEMAS` em `video/lib.mjs` + campos opcionais `tema`, `fundo` e `acento` em `roteiro.json`.)_
+- [x] **Câmera viva:** _zoom_ lento (`1.0 -> 1.05`) durante a cena e _camera shake_ curto nas cenas de impacto (`desespero`, `erro_sistema`).
+- [x] **Transições rápidas entre cenas:** _cross-fade_ curto ou _slide_ de 4–6 frames em vez de corte seco. _(Feito: cross-fade de 5 frames.)_
+- [x] **Barra de progresso** fina no topo ou base para reforçar retenção em 9:16 (Reels/Shorts/TikTok).
 
 ### 3. Áudio com cara de produção (`audio/tts.py` e `gerar.sh`)
 
@@ -37,15 +37,15 @@ Abaixo está o caminho de maior impacto, dividido entre **o que já dá para faz
 
 ### 4. Legendas de retenção (`drawSubtitle`)
 
-- [ ] **Caixa/borda de contraste** e área segura para 9:16 (evitar colar demais na borda inferior onde a UI do Reels/TikTok sobrepõe botões).
-- [ ] **Destaque da palavra ativa (estilo karaokê):** mesmo antes de instalar um alinhador, dá para distribuir as palavras pela duração real do áudio (ou pelo envelope de fala) e destacar a palavra atual em cor/escala.
-- [ ] **Palavras-chave automáticas:** destacar números, valores (`R$`, `2x`, `100%`) e interjeições com cor diferente.
+- [x] **Caixa/borda de contraste** e área segura para 9:16 (evitar colar demais na borda inferior onde a UI do Reels/TikTok sobrepõe botões).
+- [x] **Destaque da palavra ativa (estilo karaokê):** mesmo antes de instalar um alinhador, dá para distribuir as palavras pela duração real do áudio (ou pelo envelope de fala) e destacar a palavra atual em cor/escala.
+- [x] **Palavras-chave automáticas:** destacar números, valores (`R$`, `2x`, `100%`) e interjeições com cor diferente.
 
 ### 5. Render muito mais rápido e limpo (`video/render.mjs`)
 
-- [ ] **Eliminar `video/frames/*.png` do disco:** enviar os frames brutos (`rawvideo` RGBA via `canvas.data()` ou `ctx.getImageData`) direto pelo `stdin` do `ffmpeg` (`spawn`).
+- [x] **Eliminar `video/frames/*.png` do disco:** enviar os frames brutos (`rawvideo` RGBA via `canvas.data()` ou `ctx.getImageData`) direto pelo `stdin` do `ffmpeg` (`spawn`).
   - Reduz drasticamente o I/O no Termux/proot, elimina centenas de arquivos temporários e costuma acelerar o render em **3x–8x**.
-- [ ] **Validação rápida do `roteiro.json`:** checar antes do render se `pose`, `expressao`, `acessorio` e `cenario` existem em `video/lib.mjs` (evita gerar um vídeo inteiro com cena em branco por erro de digitação).
+- [x] **Validação rápida do `roteiro.json`:** checar antes do render se `pose`, `expressao`, `acessorio` e `cenario` existem em `video/lib.mjs` (evita gerar um vídeo inteiro com cena em branco por erro de digitação).
 
 ---
 

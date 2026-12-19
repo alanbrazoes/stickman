@@ -7,8 +7,8 @@ Visão técnica do funcionamento de [`gerar.sh`](../gerar.sh), [`audio/tts.py`](
 ```text
 1. roteiro.json (raiz)
    -> 2. audio/tts.py -> audio/cena_XX.wav (+ 0.3s silêncio) + audio/narracao.wav
-   -> 3. video/render.mjs + video/lib.mjs (@napi-rs/canvas) -> video/frames/frame_XXXXX.png -> video/video.mp4
-   -> 4. ffmpeg (-c:v copy -c:a aac -shortest) -> video.mp4 (raiz)
+   -> 3. video/render.mjs + video/lib.mjs (@napi-rs/canvas) --[rawvideo stdin]--> ffmpeg -> video/video.mp4
+   -> 4. ffmpeg (-af highpass,loudnorm -c:v copy -c:a aac -shortest) -> video.mp4 (raiz)
 ```
 
 ### Áudio (`audio/tts.py`)
@@ -20,12 +20,11 @@ Visão técnica do funcionamento de [`gerar.sh`](../gerar.sh), [`audio/tts.py`](
 
 ### Vídeo (`video/render.mjs`)
 
-1. Lê `../roteiro.json` como array JSON.
-2. Remove e recria o diretório `video/frames/` a cada execução.
-3. Para cada cena `i`, obtém a duração real de `../audio/cena_XX.wav` via `ffprobe` (fallback para `cena.segundos` se o arquivo não existir).
-4. Acumula o tempo (`elapsed += duracao`) e calcula `total = Math.max(1, Math.round(elapsed * FPS) - frameIndex)` para evitar drift acumulado entre cenas.
-5. Renderiza cada cena quadro a quadro em um canvas `720x1280` (9:16) a `30 fps` usando `CENARIOS`, `drawStickman` e `drawSubtitle` de `video/lib.mjs`, gravando `video/frames/frame_00000.png`.
-6. Chama `ffmpeg` via `execFileSync` para gerar `video/video.mp4` (mudo).
+1. Lê `../roteiro.json` como array JSON e valida `texto`, `pose`, `expressao`, `acessorio`, `cenario` e `tema` contra `video/lib.mjs`.
+2. Para cada cena `i`, obtém a duração real de `../audio/cena_XX.wav` via `ffprobe` (fallback para `cena.segundos` se o arquivo não existir).
+3. Acumula o tempo (`elapsed += duracao`) e calcula o total de frames por cena evitando drift acumulado (e permitindo a barra de progresso global no topo).
+4. Renderiza cada cena quadro a quadro em um canvas `720x1280` (9:16) a `30 fps` com câmera viva (zoom lento `1.0 -> 1.05` + *shake* curto nas cenas de impacto), cross-fade de 5 frames entre cenas, cenário, stickman e legenda em caixa de contraste com karaokê.
+5. Envia os bytes brutos (`rawvideo` RGBA via `canvas.data()`) direto pelo `stdin` do `ffmpeg` (`spawn`) para gerar `video/video.mp4` (mudo), sem gravar PNGs em disco.
 
 ### União (`gerar.sh`)
 
@@ -46,6 +45,10 @@ Cada item do array representa uma cena:
 | `expressao` | `string` | não         | Chave em `EXPRESSOES` (fallback: `neutro`)                                         |
 | `acessorio` | `string` | não         | Chave em `ACESSORIOS` (elemento opcional na cabeça, rosto ou mão)                  |
 | `cenario`   | `string` | não         | Chave em `CENARIOS` (desenhado na metade superior)                                 |
+| `tema`      | `string` | não         | Chave em `TEMAS` (`neutro`, `alta`, `queda`, `alerta`, `luxo`)                     |
+| `fundo`     | `string` | não         | Cor hexadecimal opcional para sobrescrever o fundo do tema                         |
+| `acento`    | `string` | não         | Cor hexadecimal opcional para borda da legenda e barra de progresso                |
+| `shake`     | `boolean`| não         | Ativa/desativa *camera shake* curto no início da cena (auto em impactos)           |
 | `x`         | `number` | não         | Posição horizontal base do stickman (padrão: `360`)                                |
 | `segundos`  | `number` | não         | Duração fallback caso não exista `audio/cena_XX.wav` correspondente                |
 
@@ -55,9 +58,9 @@ Definidos no topo de `video/render.mjs` e em `video/lib.mjs`:
 
 - Resolução: `720x1280` (9:16)
 - Taxa de quadros: `30 fps`
-- Fundo: `#fff`
+- Fundo: `#faf8f5` (ou `tema` / `fundo` por cena) com grade e vinheta sutil
 - Traço do stickman: `#000`, `lineWidth = 14` (corpo) e `10` (cabeça com preenchimento `#fff`), `lineCap = "round"`, `lineJoin = "round"`
-- Legenda: `#0f172a`, `bold 38px sans-serif`, `textAlign = "center"`, quebra automática em `width - 80`
+- Legenda: caixa escura `rgba(15, 23, 42, 0.88)` com borda na cor `acento`, área segura 9:16 (`bottomSafe = 155px`), `bold 36px Poppins`, destaque karaokê em `#facc15` e palavras-chave em `#38bdf8`
 
 A função `drawStickman(ctx, { pose, expressao, acessorio, t, p, x, baseY })` recebe:
 
@@ -73,7 +76,7 @@ A função `drawStickman(ctx, { pose, expressao, acessorio, t, p, x, baseY })` r
 Argumentos passados pelo script (executado a partir de `video/`):
 
 ```text
--y -framerate 30 -i frames/frame_%05d.png -c:v libx264 -pix_fmt yuv420p video.mp4
+-y -f rawvideo -pix_fmt rgba -s 720x1280 -r 30 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -preset fast video.mp4
 ```
 
 ## Estrutura de arquivos

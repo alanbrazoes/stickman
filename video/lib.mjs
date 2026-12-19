@@ -284,8 +284,16 @@ export const ACESSORIOS = {
   },
 };
 
-export function drawBackground(ctx, width, height) {
-  ctx.fillStyle = "#faf8f5";
+export const TEMAS = {
+  neutro: { fundo: "#faf8f5", acento: "#2563eb" },
+  alta: { fundo: "#f2fbf6", acento: "#16a34a" },
+  queda: { fundo: "#fef2f2", acento: "#dc2626" },
+  alerta: { fundo: "#fffbeb", acento: "#d97706" },
+  luxo: { fundo: "#f6f5fb", acento: "#7c3aed" },
+};
+
+export function drawBackground(ctx, width, height, { fundo = "#faf8f5" } = {}) {
+  ctx.fillStyle = fundo;
   ctx.fillRect(0, 0, width, height);
 
   // Grade sutil estilo caderno/editorial
@@ -313,9 +321,17 @@ export function drawBackground(ctx, width, height) {
     height * 0.65,
   );
   grad.addColorStop(0, "rgba(250, 248, 245, 0)");
-  grad.addColorStop(1, "rgba(120, 108, 92, 0.16)");
+  grad.addColorStop(1, "rgba(15, 23, 42, 0.14)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
+}
+
+export function drawProgressBar(ctx, width, progress, acento = "#2563eb") {
+  const h = 8;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.12)";
+  ctx.fillRect(0, 0, width, h);
+  ctx.fillStyle = acento;
+  ctx.fillRect(0, 0, Math.max(0, Math.min(1, progress)) * width, h);
 }
 
 export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 1030 }) {
@@ -812,27 +828,100 @@ export const CENARIOS = {
   },
 };
 
-export function drawSubtitle(ctx, texto, width, height) {
-  ctx.fillStyle = "#0f172a";
-  ctx.font = `bold 38px ${FONT_FAMILY}`;
-  ctx.textAlign = "center";
+const KEYWORD_RE = /R\$|\d|%|\b\d+x\b|\bIA\b|[!?]$/i;
 
-  const maxWidth = width - 80;
-  const lineHeight = 48;
-  const words = texto.split(/\s+/);
-  const lines = [];
-  let current = "";
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    if (ctx.measureText(test).width > maxWidth && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = test;
+export function drawSubtitle(ctx, texto, width, height, { p = 0, acento = "#facc15" } = {}) {
+  const fontSize = 36;
+  const lineHeight = 50;
+  const maxWidth = width - 112;
+  const padX = 24;
+  const padY = 16;
+  const bottomSafe = 155;
+
+  ctx.save();
+  ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
+  ctx.textBaseline = "middle";
+
+  const words = texto.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    ctx.restore();
+    return;
+  }
+
+  // Peso leve por tamanho para alinhar melhor com a fala
+  const weights = words.map((w) => Math.max(2, w.length));
+  const totalWeight = weights.reduce((a, b) => a + b, 0);
+  const target = Math.min(0.9999, Math.max(0, p)) * totalWeight;
+  let acc = 0;
+  let activeIdx = words.length - 1;
+  for (let i = 0; i < words.length; i++) {
+    acc += weights[i];
+    if (target < acc) {
+      activeIdx = i;
+      break;
     }
   }
-  if (current) lines.push(current);
 
-  const startY = height - 70 - (lines.length - 1) * lineHeight;
-  lines.forEach((l, i) => ctx.fillText(l, width / 2, startY + i * lineHeight));
+  const spaceW = ctx.measureText(" ").width * 1.45;
+  const lines = [];
+  let lineWords = [];
+  let lineW = 0;
+
+  for (let i = 0; i < words.length; i++) {
+    const text = words[i];
+    const w = ctx.measureText(text).width;
+    const nextW = lineWords.length ? lineW + spaceW + w : w;
+    if (nextW > maxWidth && lineWords.length) {
+      lines.push({ words: lineWords, width: lineW });
+      lineWords = [{ text, w, idx: i }];
+      lineW = w;
+    } else {
+      lineWords.push({ text, w, idx: i });
+      lineW = nextW;
+    }
+  }
+  if (lineWords.length) lines.push({ words: lineWords, width: lineW });
+
+  const boxW = Math.min(width - 56, Math.max(...lines.map((l) => l.width)) + padX * 2);
+  const boxH = lines.length * lineHeight + padY * 2;
+  const boxX = (width - boxW) / 2;
+  const boxY = height - bottomSafe - boxH;
+
+  // Caixa de alto contraste em área segura 9:16
+  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+  ctx.strokeStyle = acento;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxW, boxH, 18);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  lines.forEach((lineObj, li) => {
+    let x = (width - lineObj.width) / 2;
+    const y = boxY + padY + li * lineHeight + lineHeight / 2;
+
+    for (const item of lineObj.words) {
+      const isActive = item.idx === activeIdx;
+      const isKeyword = KEYWORD_RE.test(item.text);
+
+      ctx.save();
+      ctx.translate(x + item.w / 2, y);
+      if (isActive) {
+        ctx.scale(1.05, 1.05);
+        ctx.fillStyle = "#facc15";
+      } else if (isKeyword) {
+        ctx.fillStyle = "#38bdf8";
+      } else {
+        ctx.fillStyle = "#f8fafc";
+      }
+      ctx.textAlign = "center";
+      ctx.fillText(item.text, 0, 0);
+      ctx.restore();
+
+      x += item.w + spaceW;
+    }
+  });
+
+  ctx.restore();
 }
