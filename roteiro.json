@@ -1,5 +1,51 @@
 [
-  { "texto": "Olá! Bem-vindo ao vídeo.", "pose": "acenando", "segundos": 2 },
-  { "texto": "Vamos caminhar até o próximo ponto.", "pose": "andando", "segundos": 2 },
-  { "texto": "Veja este detalhe importante!", "pose": "apontando", "segundos": 2 }
+  {
+    "texto": "Todo dia, milhões sonham em ganhar dinheiro na bolsa.",
+    "pose": "acenando",
+    "expressao": "confiante",
+    "cenario": "intro",
+    "segundos": 4
+  },
+  {
+    "texto": "No começo, tudo sobe e parece fácil demais!",
+    "pose": "comemorando",
+    "expressao": "euforico",
+    "cenario": "bolsa_alta",
+    "segundos": 4
+  },
+  {
+    "texto": "A notícia boa espalha. Você compra no topo.",
+    "pose": "apontando",
+    "expressao": "feliz",
+    "cenario": "bolsa_alta",
+    "segundos": 4
+  },
+  {
+    "texto": "De repente... o mercado despenca sem aviso!",
+    "pose": "desespero",
+    "expressao": "surpreso",
+    "cenario": "bolsa_queda",
+    "segundos": 4
+  },
+  {
+    "texto": "O pânico bate. Será que é hora de vender tudo?",
+    "pose": "pensando",
+    "expressao": "preocupado",
+    "cenario": "mesa_trade",
+    "segundos": 4
+  },
+  {
+    "texto": "Quem estuda olha o longo prazo, não o susto.",
+    "pose": "apontando",
+    "expressao": "neutro",
+    "cenario": "montanha_russa",
+    "segundos": 5
+  },
+  {
+    "texto": "Paciência e disciplina vencem o sobe e desce.",
+    "pose": "comemorando",
+    "expressao": "feliz",
+    "cenario": "cofre_moedas",
+    "segundos": 5
+  }
 ]
