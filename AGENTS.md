@@ -13,7 +13,7 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
    - `audio/tts.py` (Python `~/venv-kokoro`, `kokoro_onnx` + `soundfile` + `numpy`): sem argumentos, carrega o modelo Kokoro uma única vez, gera `audio/cena_XX.wav` (com pausa de `0.3s` ao final) e concatena em `audio/narracao.wav`. Com 2 argumentos (`"<texto>" <saida>.wav`), mantém o modo avulso. Voz `pm_alex` (`pt-br`, `speed=1.0`), modelos em `/root/kokoro/`.
 3. Vídeo (`video/`):
    - `video/lib.mjs`: biblioteca reutilizável de `POSES`, `EXPRESSOES`, `CENARIOS`, `drawStickman` e `drawSubtitle`.
-   - `video/render.mjs` (Node ESM, `@napi-rs/canvas`): lê `../roteiro.json`, mede a duração real de cada `../audio/cena_XX.wav` via `ffprobe` (acumulando tempo para evitar drift), desenha `1280x720`, fundo branco, cenário, stickman preto e legenda em `video/frames/`, e chama `ffmpeg` (`30 fps`, `libx264`, `yuv420p`) para gerar `video/video.mp4`.
+   - `video/render.mjs` (Node ESM, `@napi-rs/canvas`): lê `../roteiro.json`, mede a duração real de cada `../audio/cena_XX.wav` via `ffprobe` (acumulando tempo para evitar drift), desenha `720x1280` (9:16), fundo branco, cenário na metade superior, stickman preto centralizado e legenda com quebra de linha em `video/frames/`, e chama `ffmpeg` (`30 fps`, `libx264`, `yuv420p`) para gerar `video/video.mp4`.
 4. União (`gerar.sh` na raiz):
    - `ffmpeg -y -i video/video.mp4 -i audio/narracao.wav -c:v copy -c:a aac -shortest video.mp4`.
 
@@ -22,6 +22,7 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
 - Ambiente alvo: Termux/proot, aarch64 — sem Docker e sem GUI.
 - Menor código possível;
 - Poses suportadas: `parado`, `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`.
+- Skill de roteiros: `.agents/skills/gerar-roteiro/SKILL.md` (formato vertical 9:16, 30–45s).
 - Expressões suportadas: `neutro`, `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`.
 - Cenários suportados: `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`.
 - Comandos de execução:

@@ -1,6 +1,6 @@
 # Stickman
 
-Gera um vídeo final `video.mp4` na raiz com personagem stickman animado, legendas e narração sincronizada (`audio/*.wav`) a partir de `roteiro.json`.
+Gera um vídeo final vertical `video.mp4` (9:16, `720x1280`) na raiz com personagem stickman animado, legendas e narração sincronizada (`audio/*.wav`) a partir de `roteiro.json`.
 
 Roda localmente com Node.js, `ffmpeg`/`ffprobe` e Python (inclusive em Termux/proot, aarch64), sem Docker nem interface gráfica.
 

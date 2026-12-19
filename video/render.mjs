@@ -3,8 +3,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { createCanvas } from "@napi-rs/canvas";
 import { CENARIOS, drawStickman, drawSubtitle } from "./lib.mjs";
 
-const WIDTH = 1280;
-const HEIGHT = 720;
+const WIDTH = 720;
+const HEIGHT = 1280;
 const FPS = 30;
 const ROTEIRO = "../roteiro.json";
 const AUDIO_DIR = "../audio";
@@ -52,7 +52,8 @@ for (let idx = 0; idx < cenas.length; idx++) {
       expressao: cena.expressao,
       t,
       p,
-      x: cena.x ?? (drawCenario ? 340 : WIDTH / 2),
+      x: cena.x ?? WIDTH / 2,
+      baseY: 1030,
     });
 
     drawSubtitle(ctx, cena.texto, WIDTH, HEIGHT);

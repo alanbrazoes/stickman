@@ -159,7 +159,7 @@ export const EXPRESSOES = {
   },
 };
 
-export function drawStickman(ctx, { pose = "parado", expressao = "neutro", t = 0, p = 0, x = 640, baseY = 550 }) {
+export function drawStickman(ctx, { pose = "parado", expressao = "neutro", t = 0, p = 0, x = 360, baseY = 1030 }) {
   const walkX = pose === "andando" ? x - 120 + p * 240 : x;
   const shakeX = pose === "desespero" ? Math.sin(t * 28) * 3 : 0;
   const bob =
@@ -257,10 +257,10 @@ function drawPolylineProgress(ctx, points, progress, color, lineWidth = 8) {
   ctx.fill();
 }
 
-function drawGround(ctx, width, y = 556) {
+function drawGround(ctx, width, y = 1036) {
   ctx.strokeStyle = "#cbd5e1";
   ctx.lineWidth = 4;
-  line(ctx, 80, y, width - 80, y);
+  line(ctx, 60, y, width - 60, y);
 }
 
 export const CENARIOS = {
@@ -268,76 +268,76 @@ export const CENARIOS = {
     drawGround(ctx, width);
     // Moeda flutuante simples e setas de mercado
     const floatY = Math.sin(t * 3) * 10;
-    const cx = 860;
-    const cy = 260 + floatY;
+    const cx = width / 2;
+    const cy = 320 + floatY;
     ctx.fillStyle = "#facc15";
     ctx.strokeStyle = "#b45309";
     ctx.lineWidth = 8;
     ctx.beginPath();
-    ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 88, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = "#78350f";
-    ctx.font = "bold 76px sans-serif";
+    ctx.font = "bold 80px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("$", cx, cy + 26);
+    ctx.fillText("$", cx, cy + 28);
 
     ctx.fillStyle = "#16a34a";
-    ctx.font = "bold 36px sans-serif";
-    ctx.fillText("▲ +12%", cx - 150, 175 - floatY * 0.5);
+    ctx.font = "bold 38px sans-serif";
+    ctx.fillText("▲ +12%", cx - 170, 210 - floatY * 0.5);
     ctx.fillStyle = "#dc2626";
-    ctx.fillText("▼ -8%", cx + 155, 365 + floatY * 0.5);
+    ctx.fillText("▼ -8%", cx + 170, 440 + floatY * 0.5);
   },
 
   bolsa_alta(ctx, t, p, width) {
     drawGround(ctx, width);
-    drawChartBox(ctx, 560, 110, 620, 380, "MERCADO EM ALTA");
+    drawChartBox(ctx, 50, 120, 620, 380, "MERCADO EM ALTA");
     const pts = [
-      [600, 440],
-      [710, 390],
-      [810, 405],
-      [920, 300],
-      [1020, 260],
-      [1130, 175],
+      [90, 450],
+      [200, 400],
+      [300, 415],
+      [410, 310],
+      [510, 270],
+      [620, 185],
     ];
     drawPolylineProgress(ctx, pts, 0.25 + p * 0.75, "#16a34a");
   },
 
   bolsa_queda(ctx, t, p, width) {
     drawGround(ctx, width);
-    drawChartBox(ctx, 560, 110, 620, 380, "QUEDA BRUSCA!");
+    drawChartBox(ctx, 50, 120, 620, 380, "QUEDA BRUSCA!");
     const pts = [
-      [600, 185],
-      [700, 175],
-      [800, 240],
-      [900, 225],
-      [1010, 380],
-      [1130, 450],
+      [90, 195],
+      [190, 185],
+      [290, 250],
+      [390, 235],
+      [500, 390],
+      [620, 460],
     ];
     drawPolylineProgress(ctx, pts, 0.2 + p * 0.8, "#dc2626");
   },
 
   mesa_trade(ctx, t, p, width) {
     drawGround(ctx, width);
-    // Mesa e monitor
+    // Mesa e monitor na parte superior
     ctx.fillStyle = "#334155";
-    ctx.fillRect(620, 390, 480, 24);
-    ctx.fillRect(650, 414, 24, 142);
-    ctx.fillRect(1046, 414, 24, 142);
+    ctx.fillRect(120, 430, 480, 24);
+    ctx.fillRect(150, 454, 24, 106);
+    ctx.fillRect(546, 454, 24, 106);
 
     // Monitor
-    drawChartBox(ctx, 690, 140, 340, 220, "AO VIVO");
+    drawChartBox(ctx, 190, 180, 340, 220, "AO VIVO");
     ctx.fillStyle = "#334155";
-    ctx.fillRect(845, 360, 30, 30);
+    ctx.fillRect(345, 400, 30, 30);
 
     // Velas (candlesticks) simples
     const candles = [
-      { x: 740, o: 290, c: 250, h: 235, l: 305 },
-      { x: 795, o: 250, c: 280, h: 235, l: 295 },
-      { x: 850, o: 280, c: 325, h: 270, l: 340 },
-      { x: 905, o: 325, c: 295, h: 285, l: 335 },
-      { x: 960, o: 295, c: 260 + Math.sin(t * 7) * 18, h: 245, l: 315 },
+      { x: 240, o: 330, c: 290, h: 275, l: 345 },
+      { x: 295, o: 290, c: 320, h: 275, l: 335 },
+      { x: 350, o: 320, c: 365, h: 310, l: 380 },
+      { x: 405, o: 365, c: 335, h: 325, l: 375 },
+      { x: 460, o: 335, c: 300 + Math.sin(t * 7) * 18, h: 285, l: 355 },
     ];
     for (const k of candles) {
       const up = k.c < k.o;
@@ -353,16 +353,16 @@ export const CENARIOS = {
 
   montanha_russa(ctx, t, p, width) {
     drawGround(ctx, width);
-    drawChartBox(ctx, 560, 110, 620, 380, "LONGO PRAZO");
+    drawChartBox(ctx, 50, 120, 620, 380, "LONGO PRAZO");
     const pts = [
-      [600, 420],
-      [680, 340],
-      [750, 395],
-      [830, 290],
-      [900, 345],
-      [990, 230],
-      [1060, 265],
-      [1135, 170],
+      [90, 430],
+      [170, 350],
+      [240, 405],
+      [320, 300],
+      [390, 355],
+      [480, 240],
+      [550, 275],
+      [625, 180],
     ];
     drawPolylineProgress(ctx, pts, 1, "#2563eb", 7);
 
@@ -371,29 +371,30 @@ export const CENARIOS = {
     ctx.setLineDash([12, 10]);
     ctx.strokeStyle = "#16a34a";
     ctx.lineWidth = 4;
-    line(ctx, 600, 420, 1135, 170);
+    line(ctx, 90, 430, 625, 180);
     ctx.restore();
   },
 
   cofre_moedas(ctx, t, p, width) {
     drawGround(ctx, width);
+    const base = 540;
     const bars = [
-      { x: 640, h: 110 },
-      { x: 760, h: 175 },
-      { x: 880, h: 255 },
-      { x: 1000, h: 350 },
+      { x: 130, h: 110 },
+      { x: 250, h: 175 },
+      { x: 370, h: 255 },
+      { x: 490, h: 350 },
     ];
     const grow = Math.min(1, 0.25 + p * 0.9);
     for (const b of bars) {
       const bh = b.h * grow;
       ctx.fillStyle = "#16a34a";
-      ctx.fillRect(b.x, 554 - bh, 80, bh);
+      ctx.fillRect(b.x, base - bh, 80, bh);
       // Moeda no topo da coluna
       ctx.fillStyle = "#facc15";
       ctx.strokeStyle = "#b45309";
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.arc(b.x + 40, 554 - bh - 34, 24, 0, Math.PI * 2);
+      ctx.arc(b.x + 40, base - bh - 34, 24, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
@@ -402,7 +403,25 @@ export const CENARIOS = {
 
 export function drawSubtitle(ctx, texto, width, height) {
   ctx.fillStyle = "#0f172a";
-  ctx.font = "bold 36px sans-serif";
+  ctx.font = "bold 38px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(texto, width / 2, height - 62);
+
+  const maxWidth = width - 80;
+  const lineHeight = 48;
+  const words = texto.split(/\s+/);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+
+  const startY = height - 70 - (lines.length - 1) * lineHeight;
+  lines.forEach((l, i) => ctx.fillText(l, width / 2, startY + i * lineHeight));
 }

@@ -24,7 +24,7 @@ Visão técnica do funcionamento de [`gerar.sh`](../gerar.sh), [`audio/tts.py`](
 2. Remove e recria o diretório `video/frames/` a cada execução.
 3. Para cada cena `i`, obtém a duração real de `../audio/cena_XX.wav` via `ffprobe` (fallback para `cena.segundos` se o arquivo não existir).
 4. Acumula o tempo (`elapsed += duracao`) e calcula `total = Math.max(1, Math.round(elapsed * FPS) - frameIndex)` para evitar drift acumulado entre cenas.
-5. Renderiza cada cena quadro a quadro em um canvas `1280x720` a `30 fps` usando `CENARIOS`, `drawStickman` e `drawSubtitle` de `video/lib.mjs`, gravando `video/frames/frame_00000.png`.
+5. Renderiza cada cena quadro a quadro em um canvas `720x1280` (9:16) a `30 fps` usando `CENARIOS`, `drawStickman` e `drawSubtitle` de `video/lib.mjs`, gravando `video/frames/frame_00000.png`.
 6. Chama `ffmpeg` via `execFileSync` para gerar `video/video.mp4` (mudo).
 
 ### União (`gerar.sh`)
@@ -41,22 +41,22 @@ Cada item do array representa uma cena:
 
 | Campo       | Tipo     | Obrigatório | Descrição                                                                          |
 | ----------- | -------- | ----------- | ---------------------------------------------------------------------------------- |
-| `texto`     | `string` | sim         | Narração (TTS) e legenda exibida na parte inferior (`y = HEIGHT - 62`), centralizada |
+| `texto`     | `string` | sim         | Narração (TTS) e legenda centralizada na parte inferior (com quebra de linha)      |
 | `pose`      | `string` | sim         | Chave em `POSES` (fallback: `parado`)                                              |
 | `expressao` | `string` | não         | Chave em `EXPRESSOES` (fallback: `neutro`)                                         |
-| `cenario`   | `string` | não         | Chave em `CENARIOS` (sem cenário, o stickman fica centralizado)                    |
-| `x`         | `number` | não         | Posição horizontal base do stickman (padrão: `340` com cenário, `640` sem)         |
+| `cenario`   | `string` | não         | Chave em `CENARIOS` (desenhado na metade superior)                                 |
+| `x`         | `number` | não         | Posição horizontal base do stickman (padrão: `360`)                                |
 | `segundos`  | `number` | não         | Duração fallback caso não exista `audio/cena_XX.wav` correspondente                |
 
 ## Parâmetros de renderização
 
 Definidos no topo de `video/render.mjs` e em `video/lib.mjs`:
 
-- Resolução: `1280x720`
+- Resolução: `720x1280` (9:16)
 - Taxa de quadros: `30 fps`
 - Fundo: `#fff`
 - Traço do stickman: `#000`, `lineWidth = 14` (corpo) e `10` (cabeça com preenchimento `#fff`), `lineCap = "round"`, `lineJoin = "round"`
-- Legenda: `#0f172a`, `bold 36px sans-serif`, `textAlign = "center"`
+- Legenda: `#0f172a`, `bold 38px sans-serif`, `textAlign = "center"`, quebra automática em `width - 80`
 
 A função `drawStickman(ctx, { pose, expressao, t, p, x, baseY })` recebe:
 

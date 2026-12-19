@@ -1,51 +1,58 @@
 [
   {
-    "texto": "Todo dia, milhões sonham em ganhar dinheiro na bolsa.",
+    "texto": "E se todo real que você gastasse voltasse em dobro?",
+    "pose": "apontando",
+    "expressao": "surpreso",
+    "cenario": "intro",
+    "segundos": 4
+  },
+  {
+    "texto": "Nosso stickman testou hoje. Comprou um café e ganhou dois.",
     "pose": "acenando",
     "expressao": "confiante",
     "cenario": "intro",
     "segundos": 4
   },
   {
-    "texto": "No começo, tudo sobe e parece fácil demais!",
+    "texto": "Ele comprou um tênis. O saldo subiu na hora.",
+    "pose": "comemorando",
+    "expressao": "feliz",
+    "cenario": "bolsa_alta",
+    "segundos": 4
+  },
+  {
+    "texto": "Comprou um carro, uma casa, depois um foguete. Rico infinito!",
     "pose": "comemorando",
     "expressao": "euforico",
     "cenario": "bolsa_alta",
     "segundos": 4
   },
   {
-    "texto": "A notícia boa espalha. Você compra no topo.",
-    "pose": "apontando",
-    "expressao": "feliz",
-    "cenario": "bolsa_alta",
-    "segundos": 4
-  },
-  {
-    "texto": "De repente... o mercado despenca sem aviso!",
-    "pose": "desespero",
-    "expressao": "surpreso",
-    "cenario": "bolsa_queda",
-    "segundos": 4
-  },
-  {
-    "texto": "O pânico bate. Será que é hora de vender tudo?",
+    "texto": "Mas o banco estranhou. Quanto mais gastava, mais dinheiro brotava na tela.",
     "pose": "pensando",
     "expressao": "preocupado",
     "cenario": "mesa_trade",
-    "segundos": 4
+    "segundos": 5
   },
   {
-    "texto": "Quem estuda olha o longo prazo, não o susto.",
-    "pose": "apontando",
-    "expressao": "neutro",
+    "texto": "Até que o sistema travou. Agora cada real gasto cobra o dobro!",
+    "pose": "desespero",
+    "expressao": "surpreso",
+    "cenario": "bolsa_queda",
+    "segundos": 5
+  },
+  {
+    "texto": "De bilionário a devedor em segundos. Ele olhou pro café e pensou duas vezes.",
+    "pose": "pensando",
+    "expressao": "triste",
     "cenario": "montanha_russa",
     "segundos": 5
   },
   {
-    "texto": "Paciência e disciplina vencem o sobe e desce.",
-    "pose": "comemorando",
-    "expressao": "feliz",
+    "texto": "E se esse botão voltasse amanhã... você compraria o quê primeiro?",
+    "pose": "apontando",
+    "expressao": "confiante",
     "cenario": "cofre_moedas",
-    "segundos": 5
+    "segundos": 4
   }
 ]
