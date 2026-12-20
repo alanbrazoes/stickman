@@ -194,16 +194,16 @@ for (let idx = 0; idx < cenas.length; idx++) {
     // Camada 0: fundo global (full-bleed, fora do zoom para evitar borda vazia no shake)
     drawBackground(ctx, WIDTH, HEIGHT, { fundo, acento, dark: isDark });
 
-    // Camada 1: cenário de fundo atrás do stickman, sempre contido na safe area (sem zoom que corte margens)
+    // Camada 1: cenário de fundo atrás do stickman, sempre contido na safe area (sem invadir a cabeça nem o hook)
     if (drawCenario) {
-      const cenarioScale = hookTexto ? 0.68 : 0.84;
-      const cenarioY = hookTexto ? 374 : 355;
+      const cenarioScale = hookTexto ? 0.52 : 0.62;
+      const cenarioY = hookTexto ? 308 : 260;
       ctx.save();
-      ctx.globalAlpha = 0.9;
+      ctx.globalAlpha = 0.96;
       ctx.translate(SAFE_CENTER_X + shakeX, cenarioY + shakeY);
       ctx.scale(cenarioScale, cenarioScale);
-      ctx.translate(-WIDTH / 2, -330);
-      drawCenario(ctx, t, p, WIDTH, HEIGHT);
+      ctx.translate(-WIDTH / 2, -320);
+      drawCenario(ctx, t, p, WIDTH, HEIGHT, { dark: isDark, acento });
       ctx.restore();
     }
 
@@ -213,7 +213,7 @@ for (let idx = 0; idx < cenas.length; idx++) {
     ctx.translate(-SAFE_CENTER_X, -plano.focusY);
 
     // Camada 2: chão alinhado aos pés do personagem dentro da safe area
-    drawGround(ctx, WIDTH, STICKMAN_BASE_Y + 4, { dark: isDark });
+    drawGround(ctx, WIDTH, STICKMAN_BASE_Y + 4, { dark: isDark, acento });
 
     // Camada 3: personagem em primeiro plano
     drawStickman(ctx, {

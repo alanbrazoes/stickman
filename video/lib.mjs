@@ -2,6 +2,61 @@
 
 const FONT_FAMILY = "Poppins, sans-serif";
 
+const BRAND = {
+  bg: "#0b1020",
+  surface: "#121a30",
+  surfaceAlt: "#1a2540",
+  border: "#334155",
+  ink: "#0f172a",
+  light: "#f8fafc",
+  muted: "#94a3b8",
+  accent: "#facc15",
+  cyan: "#38bdf8",
+  up: "#22c55e",
+  down: "#ef4444",
+  warn: "#f59e0b",
+  purple: "#a78bfa",
+  stroke: 3,
+  radius: 16,
+  shadowOffset: 5,
+};
+
+function hexToRgba(hex, alpha) {
+  if (typeof hex !== "string" || !hex.startsWith("#")) return `rgba(56, 189, 248, ${alpha})`;
+  const raw = hex.slice(1);
+  const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+  if (full.length !== 6) return `rgba(56, 189, 248, ${alpha})`;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function drawPanel(ctx, x, y, w, h, { acento, fill = BRAND.surface, border = BRAND.border, radius = BRAND.radius, lineWidth = 2.5 } = {}) {
+  ctx.save();
+  ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+  ctx.beginPath();
+  ctx.roundRect(x + BRAND.shadowOffset, y + BRAND.shadowOffset, w, h, radius);
+  ctx.fill();
+
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = border;
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, radius);
+  ctx.fill();
+  ctx.stroke();
+
+  if (acento) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.clip();
+    ctx.fillStyle = acento;
+    ctx.fillRect(x, y, w, 5);
+  }
+  ctx.restore();
+}
+
 function line(ctx, x1, y1, x2, y2) {
   ctx.beginPath();
   ctx.moveTo(x1, y1);
@@ -9,11 +64,11 @@ function line(ctx, x1, y1, x2, y2) {
   ctx.stroke();
 }
 
-const OUTLINE_W = 3;
-const LIMB_OUTER = 11;
-const LIMB_INNER = 5;
+const OUTLINE_W = BRAND.stroke;
+const LIMB_OUTER = 11.5;
+const LIMB_INNER = 6.5;
 
-function drawTubeLimb(ctx, pts, strokeColor, bgColor) {
+function drawTubeLimb(ctx, pts, strokeColor, fillColor) {
   if (pts.length < 2) return;
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
@@ -25,50 +80,57 @@ function drawTubeLimb(ctx, pts, strokeColor, bgColor) {
   ctx.strokeStyle = strokeColor;
   ctx.lineWidth = LIMB_OUTER;
   ctx.stroke();
-  ctx.strokeStyle = bgColor;
+  ctx.strokeStyle = fillColor;
   ctx.lineWidth = LIMB_INNER;
   ctx.stroke();
 }
 
-function drawMittenHand(ctx, x, y, angle, color) {
+function drawMittenHand(ctx, x, y, angle, fillColor, strokeColor) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
-  ctx.fillStyle = color;
+  ctx.fillStyle = fillColor;
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 2.2;
   // Palma estilo luva
   ctx.beginPath();
   ctx.ellipse(2, 0, 7.5, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
   // Polegar simples
   ctx.beginPath();
   ctx.ellipse(0, -5, 3.2, 4.2, -0.45, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 
-function drawFoot(ctx, x, y, dir, color) {
-  ctx.fillStyle = color;
+function drawFoot(ctx, x, y, dir, fillColor, strokeColor) {
+  ctx.fillStyle = fillColor;
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.ellipse(x + dir * 5.5, y + 1, 13.5, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + dir * 5.5, y + 1, 13.5, 5.2, 0, 0, Math.PI * 2);
   ctx.fill();
+  ctx.stroke();
 }
 
-function drawLimbPair(ctx, { leftArm, rightArm, leftLeg, rightLeg }, strokeColor, bgColor) {
-  drawTubeLimb(ctx, leftLeg, strokeColor, bgColor);
-  drawTubeLimb(ctx, rightLeg, strokeColor, bgColor);
+function drawLimbPair(ctx, { leftArm, rightArm, leftLeg, rightLeg }, strokeColor, fillColor, extColor = fillColor) {
+  drawTubeLimb(ctx, leftLeg, strokeColor, fillColor);
+  drawTubeLimb(ctx, rightLeg, strokeColor, fillColor);
   const lf = leftLeg[leftLeg.length - 1];
   const rf = rightLeg[rightLeg.length - 1];
-  drawFoot(ctx, lf[0], lf[1], -1, strokeColor);
-  drawFoot(ctx, rf[0], rf[1], 1, strokeColor);
+  drawFoot(ctx, lf[0], lf[1], -1, extColor, strokeColor);
+  drawFoot(ctx, rf[0], rf[1], 1, extColor, strokeColor);
 
-  drawTubeLimb(ctx, leftArm, strokeColor, bgColor);
-  drawTubeLimb(ctx, rightArm, strokeColor, bgColor);
+  drawTubeLimb(ctx, leftArm, strokeColor, fillColor);
+  drawTubeLimb(ctx, rightArm, strokeColor, fillColor);
   const l1 = leftArm[leftArm.length - 2];
   const l2 = leftArm[leftArm.length - 1];
   const r1 = rightArm[rightArm.length - 2];
   const r2 = rightArm[rightArm.length - 1];
-  drawMittenHand(ctx, l2[0], l2[1], Math.atan2(l2[1] - l1[1], l2[0] - l1[0]), strokeColor);
-  drawMittenHand(ctx, r2[0], r2[1], Math.atan2(r2[1] - r1[1], r2[0] - r1[0]), strokeColor);
+  drawMittenHand(ctx, l2[0], l2[1], Math.atan2(l2[1] - l1[1], l2[0] - l1[0]), extColor, strokeColor);
+  drawMittenHand(ctx, r2[0], r2[1], Math.atan2(r2[1] - r1[1], r2[0] - r1[0]), extColor, strokeColor);
 }
 
 function getPoseJoints(pose, cx, sY, hipY, t, baseY) {
@@ -249,10 +311,11 @@ export const POSES = Object.fromEntries(
     (name) => [
       name,
       (ctx, cx, sY, hipY, t = 0, _p = 0, opts = {}) => {
-        const strokeColor = opts.strokeColor ?? "#000";
-        const bgColor = opts.bgColor ?? "#fff";
+        const strokeColor = opts.strokeColor ?? BRAND.ink;
+        const fillColor = opts.bgColor ?? BRAND.light;
+        const extColor = opts.extColor ?? fillColor;
         const baseY = opts.baseY ?? hipY + 195;
-        drawLimbPair(ctx, getPoseJoints(name, cx, sY, hipY, t, baseY), strokeColor, bgColor);
+        drawLimbPair(ctx, getPoseJoints(name, cx, sY, hipY, t, baseY), strokeColor, fillColor, extColor);
       },
     ],
   ),
@@ -389,18 +452,26 @@ export const ACESSORIOS = {
     const x = cx + 82;
     const y = sY - 14;
     // Xícara
-    ctx.fillStyle = "#fff";
-    ctx.strokeStyle = "#1e293b";
-    ctx.lineWidth = 4;
-    ctx.fillRect(x - 16, y - 34, 32, 34);
-    ctx.strokeRect(x - 16, y - 34, 32, 34);
+    ctx.fillStyle = BRAND.light;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 16, y - 34, 32, 34, 6);
+    ctx.fill();
+    ctx.stroke();
     // Alça
+    ctx.strokeStyle = BRAND.light;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.arc(x + 16, y - 17, 9, -Math.PI / 2, Math.PI / 2);
     ctx.stroke();
+    // Faixa de marca na xícara
+    ctx.fillStyle = BRAND.accent;
+    ctx.fillRect(x - 14, y - 22, 28, 8);
     // Vapor animado
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = BRAND.cyan;
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = "round";
     const sway = Math.sin(t * 5) * 4;
     for (const dx of [-6, 6]) {
       ctx.beginPath();
@@ -411,21 +482,35 @@ export const ACESSORIOS = {
   },
 
   oculos_escuros(ctx, { cx, headY }) {
-    ctx.fillStyle = "#0f172a";
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 3;
-    ctx.fillRect(cx - 24, headY - 9, 20, 13);
-    ctx.fillRect(cx + 4, headY - 9, 20, 13);
+    ctx.fillStyle = BRAND.ink;
+    ctx.strokeStyle = BRAND.cyan;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(cx - 24, headY - 9, 20, 13, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(cx + 4, headY - 9, 20, 13, 4);
+    ctx.fill();
+    ctx.stroke();
+    // Reflexo sutil
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.7)";
+    ctx.lineWidth = 1.8;
+    line(ctx, cx - 20, headY - 5, cx - 14, headY - 1);
+    line(ctx, cx + 8, headY - 5, cx + 14, headY - 1);
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 2.8;
     line(ctx, cx - 4, headY - 3, cx + 4, headY - 3);
-    line(ctx, cx - 34, headY - 4, cx - 24, headY - 4);
-    line(ctx, cx + 24, headY - 4, cx + 34, headY - 4);
+    line(ctx, cx - 32, headY - 4, cx - 24, headY - 4);
+    line(ctx, cx + 24, headY - 4, cx + 32, headY - 4);
   },
 
   coroa(ctx, { cx, headY }) {
     const y = headY - 38;
-    ctx.fillStyle = "#facc15";
-    ctx.strokeStyle = "#b45309";
+    ctx.fillStyle = BRAND.accent;
+    ctx.strokeStyle = BRAND.ink;
     ctx.lineWidth = 3;
+    ctx.lineJoin = "round";
     ctx.beginPath();
     ctx.moveTo(cx - 24, y);
     ctx.lineTo(cx - 27, y - 28);
@@ -443,28 +528,32 @@ export const ACESSORIOS = {
     const x = cx + 82;
     const y = sY - 14;
     // Alça
-    ctx.strokeStyle = "#b45309";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = BRAND.accent;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
     ctx.arc(x, y + 6, 12, Math.PI, 0);
     ctx.stroke();
     // Corpo da sacola
     ctx.fillStyle = "#f97316";
-    ctx.strokeStyle = "#9a3412";
-    ctx.lineWidth = 4;
-    ctx.fillRect(x - 24, y + 6, 48, 52);
-    ctx.strokeRect(x - 24, y + 6, 48, 52);
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 24, y + 6, 48, 52, 8);
+    ctx.fill();
+    ctx.stroke();
   },
 
   dinheiro(ctx, { cx, sY }) {
     const x = cx + 82;
     const y = sY - 14;
-    ctx.fillStyle = "#22c55e";
-    ctx.strokeStyle = "#166534";
-    ctx.lineWidth = 4;
-    ctx.fillRect(x - 26, y - 24, 52, 28);
-    ctx.strokeRect(x - 26, y - 24, 52, 28);
-    ctx.fillStyle = "#14532d";
+    ctx.fillStyle = BRAND.up;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 26, y - 24, 52, 28, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#052e16";
     ctx.font = `bold 20px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("$", x, y - 3);
@@ -474,30 +563,37 @@ export const ACESSORIOS = {
     const dy = (t * 28) % 16;
     const x = cx + 36;
     const y = headY - 14 + dy;
-    ctx.fillStyle = "#38bdf8";
+    ctx.fillStyle = BRAND.cyan;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x, y - 12);
     ctx.quadraticCurveTo(x + 9, y + 2, x, y + 7);
     ctx.quadraticCurveTo(x - 9, y + 2, x, y - 12);
     ctx.fill();
+    ctx.stroke();
   },
 
   interrogacao(ctx, { cx, headY, t }) {
     const floatY = Math.sin(t * 5) * 6;
-    ctx.fillStyle = "#2563eb";
-    ctx.font = `bold 54px ${FONT_FAMILY}`;
+    ctx.font = `bold 52px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
+    ctx.lineWidth = 6;
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = BRAND.ink;
+    ctx.strokeText("?", cx + 44, headY - 38 + floatY);
+    ctx.fillStyle = BRAND.accent;
     ctx.fillText("?", cx + 44, headY - 38 + floatY);
   },
 };
 
 export const TEMAS = {
-  neutro: { fundo: "#faf8f5", acento: "#2563eb" },
-  alta: { fundo: "#f2fbf6", acento: "#16a34a" },
-  queda: { fundo: "#fef2f2", acento: "#dc2626" },
-  alerta: { fundo: "#fffbeb", acento: "#d97706" },
-  luxo: { fundo: "#f6f5fb", acento: "#7c3aed" },
-  dark: { fundo: "#0b1020", acento: "#facc15", dark: true },
+  neutro: { fundo: BRAND.bg, acento: BRAND.cyan, dark: true },
+  alta: { fundo: BRAND.bg, acento: BRAND.up, dark: true },
+  queda: { fundo: BRAND.bg, acento: BRAND.down, dark: true },
+  alerta: { fundo: BRAND.bg, acento: BRAND.warn, dark: true },
+  luxo: { fundo: BRAND.bg, acento: BRAND.purple, dark: true },
+  dark: { fundo: BRAND.bg, acento: BRAND.accent, dark: true },
 };
 
 function isDarkColor(hex) {
@@ -511,23 +607,74 @@ function isDarkColor(hex) {
   return 0.299 * r + 0.587 * g + 0.114 * b < 110;
 }
 
-export function drawBackground(ctx, width, height, { fundo = "#faf8f5", dark = isDarkColor(fundo) } = {}) {
+export function drawBackground(
+  ctx,
+  width,
+  height,
+  { fundo = BRAND.bg, acento = BRAND.cyan, dark = isDarkColor(fundo) } = {},
+) {
   ctx.fillStyle = fundo;
   ctx.fillRect(0, 0, width, height);
 
-  // Grade sutil estilo caderno/editorial
-  ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.1)" : "rgba(148, 136, 118, 0.12)";
-  ctx.lineWidth = 1;
+  // Brilho radial sutil na cor de acento mantendo a mesma paleta-mãe Blueprint
+  const glow = ctx.createRadialGradient(
+    getSafeCenterX(width),
+    height * 0.34,
+    24,
+    getSafeCenterX(width),
+    height * 0.36,
+    height * 0.56,
+  );
+  glow.addColorStop(0, hexToRgba(acento, dark ? 0.14 : 0.08));
+  glow.addColorStop(1, hexToRgba(acento, 0));
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+
+  // Grade técnica Blueprint (secundária + principal a cada 4 passos)
   const step = 48;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = dark ? "rgba(56, 189, 248, 0.09)" : "rgba(148, 136, 118, 0.12)";
   ctx.beginPath();
   for (let x = step; x < width; x += step) {
+    if (x % (step * 4) === 0) continue;
     ctx.moveTo(x, 0);
     ctx.lineTo(x, height);
   }
   for (let y = step; y < height; y += step) {
+    if (y % (step * 4) === 0) continue;
     ctx.moveTo(0, y);
     ctx.lineTo(width, y);
   }
+  ctx.stroke();
+
+  if (dark) {
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.18)";
+    ctx.beginPath();
+    for (let x = step * 4; x < width; x += step * 4) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    for (let y = step * 4; y < height; y += step * 4) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+  }
+
+  // Cantoneiras mínimas estilo Blueprint enquadrando a SAFE_AREA
+  const m = 18;
+  const lx = SAFE_AREA.left;
+  const rx = width - SAFE_AREA.right;
+  const ty = SAFE_AREA.top - 10;
+  const by = height - SAFE_AREA.bottom + 12;
+  ctx.strokeStyle = dark ? "rgba(56, 189, 248, 0.3)" : "rgba(15, 23, 42, 0.2)";
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(lx, ty + m); ctx.lineTo(lx, ty); ctx.lineTo(lx + m, ty);
+  ctx.moveTo(rx - m, ty); ctx.lineTo(rx, ty); ctx.lineTo(rx, ty + m);
+  ctx.moveTo(lx, by - m); ctx.lineTo(lx, by); ctx.lineTo(lx + m, by);
+  ctx.moveTo(rx - m, by); ctx.lineTo(rx, by); ctx.lineTo(rx, by - m);
   ctx.stroke();
 
   // Vinheta suave nas bordas
@@ -540,17 +687,18 @@ export function drawBackground(ctx, width, height, { fundo = "#faf8f5", dark = i
     height * 0.65,
   );
   grad.addColorStop(0, dark ? "rgba(11, 16, 32, 0)" : "rgba(250, 248, 245, 0)");
-  grad.addColorStop(1, dark ? "rgba(0, 0, 0, 0.48)" : "rgba(15, 23, 42, 0.14)");
+  grad.addColorStop(1, dark ? "rgba(2, 6, 23, 0.55)" : "rgba(15, 23, 42, 0.14)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 }
 
-export function drawProgressBar(ctx, width, progress, acento = "#2563eb") {
+export function drawProgressBar(ctx, width, progress, acento = BRAND.accent) {
   const h = 8;
-  ctx.fillStyle = "rgba(15, 23, 42, 0.12)";
+  ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
   ctx.fillRect(0, 0, width, h);
+  const w = Math.max(0, Math.min(1, progress)) * width;
   ctx.fillStyle = acento;
-  ctx.fillRect(0, 0, Math.max(0, Math.min(1, progress)) * width, h);
+  ctx.fillRect(0, 0, w, h);
 }
 
 export const SAFE_AREA = {
@@ -605,8 +753,8 @@ function drawEmotionLines(ctx, cx, headY, { expressao, pose, t, acento, strokeCo
       ctx.stroke();
     }
   } else if (isShock) {
-    // Raios curtos de surpresa
-    ctx.strokeStyle = strokeColor;
+    // Raios curtos de surpresa (visíveis também no fundo escuro)
+    ctx.strokeStyle = strokeColor === BRAND.ink ? BRAND.light : strokeColor;
     ctx.lineWidth = 4;
     for (const ang of [-Math.PI * 0.78, -Math.PI * 0.5, -Math.PI * 0.22]) {
       const r1 = 60 + Math.sin(t * 16) * 3;
@@ -617,16 +765,16 @@ function drawEmotionLines(ctx, cx, headY, { expressao, pose, t, acento, strokeCo
   ctx.restore();
 }
 
-function drawTorsoAndShorts(ctx, cx, neckY, waistY, hipY, strokeColor, bgColor) {
+function drawTorsoAndShorts(ctx, cx, neckY, waistY, hipY, strokeColor, shortsFill = "#cbd5e1", shirtFill = BRAND.accent) {
   ctx.lineWidth = OUTLINE_W;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   ctx.strokeStyle = strokeColor;
-  ctx.fillStyle = bgColor;
 
-  // Short simples apenas contornado (sem preenchimento de cor)
+  // Short simples em tom gelo Blueprint com cinto fino
   const shortsTop = waistY;
   const shortsBot = hipY + 14;
+  ctx.fillStyle = shortsFill;
   ctx.beginPath();
   ctx.moveTo(cx - 21, shortsTop);
   ctx.lineTo(cx + 21, shortsTop);
@@ -643,8 +791,9 @@ function drawTorsoAndShorts(ctx, cx, neckY, waistY, hipY, strokeColor, bgColor) 
   ctx.lineWidth = 2.4;
   line(ctx, cx - 21.5, shortsTop + 6, cx + 21.5, shortsTop + 6);
 
-  // Camiseta de manga curta lisa apenas contornada
+  // Camiseta de manga curta na cor de marca (#facc15) com gola redonda
   const shY = neckY + 12;
+  ctx.fillStyle = shirtFill;
   ctx.lineWidth = OUTLINE_W;
   ctx.beginPath();
   ctx.moveTo(cx - 12, shY - 2);
@@ -712,7 +861,7 @@ function drawHeadWithHair(ctx, cx, headY, strokeColor, bgColor) {
   ctx.stroke();
 }
 
-export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 805, scale = 0.92, mouth = 0, acento = "#2563eb", dark = false }) {
+export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 805, scale = 0.92, mouth = 0, acento = BRAND.cyan, dark = true }) {
   const walkX = pose === "andando" ? x - 110 + p * 220 : x;
   const shakeX = pose === "desespero" ? Math.sin(t * 28) * 3 : 0;
   const bob =
@@ -736,36 +885,39 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
   const neckY = waistY - 94 + breath;
   const headY = neckY - 35;
   const sY = neckY + 26;
-  const strokeColor = dark ? "#f8fafc" : "#000";
-  const bgColor = dark ? "#0b1020" : "#fff";
+  // Sempre sólido/legível (sem efeito "raio-X"): branco com contorno escuro no Blueprint
+  const strokeColor = BRAND.ink;
+  const fillColor = BRAND.light;
+  const extColor = dark ? BRAND.light : BRAND.ink;
+  const emotionStroke = dark ? BRAND.cyan : BRAND.ink;
 
   ctx.save();
   ctx.translate(cx, baseY);
   ctx.scale(enterScale, enterScale);
   ctx.translate(-cx, -baseY);
 
-  // Membros (braços em tubo com mãos luva pretas; pernas muito longas, retas e estreitas com pés ovais pretos)
+  // Membros sólidos (brancos com contorno escuro no dark para máximo contraste)
   const drawPose = POSES[pose] ?? POSES.parado;
-  drawPose(ctx, cx, sY, hipY, t, p, { strokeColor, bgColor, baseY });
+  drawPose(ctx, cx, sY, hipY, t, p, { strokeColor, bgColor: fillColor, extColor, baseY });
 
   // Pescoço fino
-  drawTubeLimb(ctx, [[cx, neckY + 12], [cx, headY + 28]], strokeColor, bgColor);
+  drawTubeLimb(ctx, [[cx, neckY + 12], [cx, headY + 28]], strokeColor, fillColor);
 
-  // Camiseta de manga curta lisa com gola e short simples com cinto fino (apenas contornados)
-  drawTorsoAndShorts(ctx, cx, neckY, waistY, hipY, strokeColor, bgColor);
+  // Camiseta assinatura da marca (#facc15) e short gelo (#cbd5e1)
+  drawTorsoAndShorts(ctx, cx, neckY, waistY, hipY, strokeColor, "#cbd5e1", BRAND.accent);
 
-  // Cabeça simples com orelhas pequenas e franja curta bagunçada
-  drawHeadWithHair(ctx, cx, headY, strokeColor, bgColor);
+  // Cabeça sólida clara com orelhas pequenas e franja curta bagunçada
+  drawHeadWithHair(ctx, cx, headY, strokeColor, fillColor);
 
-  // Expressão facial (sempre traço escuro dentro da cabeça clara)
-  ctx.strokeStyle = dark ? strokeColor : "#000";
+  // Expressão facial (sempre traço escuro dentro da cabeça branca)
+  ctx.strokeStyle = BRAND.ink;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   const drawFace = EXPRESSOES[expressao] ?? EXPRESSOES.neutro;
   drawFace(ctx, cx, headY, t, mouth);
 
   // Linhas/partículas de emoção
-  drawEmotionLines(ctx, cx, headY, { expressao, pose, t, acento, strokeColor });
+  drawEmotionLines(ctx, cx, headY, { expressao, pose, t, acento, strokeColor: emotionStroke });
 
   // Acessório opcional (cabeça, rosto ou mão)
   const drawAcc = acessorio && ACESSORIOS[acessorio];
@@ -776,98 +928,143 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
 
 // --- Helpers de cenários ---
 
-function drawChartBox(ctx, x, y, w, h, title) {
-  ctx.fillStyle = "#f7f9fc";
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.lineWidth = 3;
-  ctx.fillRect(x, y, w, h);
-  ctx.strokeRect(x, y, w, h);
+function drawChartBox(ctx, x, y, w, h, title, { acento = BRAND.cyan, border = BRAND.border } = {}) {
+  drawPanel(ctx, x, y, w, h, { acento, border, fill: BRAND.surface });
 
-  // Grade suave
-  ctx.strokeStyle = "#e2e8f0";
+  // Grade interna Blueprint
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.12)";
   ctx.lineWidth = 1.5;
   for (let i = 1; i < 4; i++) {
     const gy = y + (h / 4) * i;
-    line(ctx, x, gy, x + w, gy);
+    line(ctx, x + 8, gy, x + w - 8, gy);
   }
   for (let i = 1; i < 5; i++) {
     const gx = x + (w / 5) * i;
-    line(ctx, gx, y, gx, y + h);
+    line(ctx, gx, y + 8, gx, y + h - 8);
   }
 
   if (title) {
-    ctx.fillStyle = "#1e293b";
+    ctx.fillStyle = acento;
+    ctx.beginPath();
+    ctx.arc(x + 26, y + 32, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = BRAND.light;
     ctx.font = `bold 24px ${FONT_FAMILY}`;
     ctx.textAlign = "left";
-    ctx.fillText(title, x + 20, y + 38);
+    ctx.fillText(title, x + 42, y + 40);
   }
 }
 
-function drawPolylineProgress(ctx, points, progress, color, lineWidth = 8) {
+function drawPolylineProgress(ctx, points, progress, color, lineWidth = 8, fillBaseY = null) {
   const totalSegs = points.length - 1;
   const target = Math.max(0, Math.min(1, progress)) * totalSegs;
   const fullSegs = Math.floor(target);
   const frac = target - fullSegs;
+
+  const drawn = [points[0]];
+  for (let i = 1; i <= fullSegs; i++) drawn.push(points[i]);
+  let tip = points[Math.min(fullSegs, totalSegs)];
+  if (fullSegs < totalSegs) {
+    const a = points[fullSegs];
+    const b = points[fullSegs + 1];
+    tip = [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
+    drawn.push(tip);
+  }
+
+  if (fillBaseY !== null && drawn.length > 1) {
+    ctx.save();
+    ctx.fillStyle = hexToRgba(color, 0.14);
+    ctx.beginPath();
+    ctx.moveTo(drawn[0][0], fillBaseY);
+    for (const [px, py] of drawn) ctx.lineTo(px, py);
+    ctx.lineTo(tip[0], fillBaseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 
   ctx.strokeStyle = color;
   ctx.lineWidth = lineWidth;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.beginPath();
-  ctx.moveTo(points[0][0], points[0][1]);
-  for (let i = 1; i <= fullSegs; i++) {
-    ctx.lineTo(points[i][0], points[i][1]);
-  }
-  let tip = points[Math.min(fullSegs, totalSegs)];
-  if (fullSegs < totalSegs) {
-    const a = points[fullSegs];
-    const b = points[fullSegs + 1];
-    tip = [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
-    ctx.lineTo(tip[0], tip[1]);
-  }
+  ctx.moveTo(drawn[0][0], drawn[0][1]);
+  for (let i = 1; i < drawn.length; i++) ctx.lineTo(drawn[i][0], drawn[i][1]);
   ctx.stroke();
 
+  // Halo + ponto ativo na ponta
+  ctx.fillStyle = hexToRgba(color, 0.28);
+  ctx.beginPath();
+  ctx.arc(tip[0], tip[1], 18, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = color;
   ctx.beginPath();
-  ctx.arc(tip[0], tip[1], 10, 0, Math.PI * 2);
+  ctx.arc(tip[0], tip[1], 9, 0, Math.PI * 2);
   ctx.fill();
 }
 
-export function drawGround(ctx, width, y = 809, { dark = false } = {}) {
-  ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.35)" : "rgba(148, 163, 184, 0.65)";
-  ctx.lineWidth = 4;
+export function drawGround(ctx, width, y = 809, { dark = true, acento = BRAND.cyan } = {}) {
+  const lx = SAFE_AREA.left;
+  const rx = width - SAFE_AREA.right;
+  ctx.strokeStyle = dark ? hexToRgba(acento, 0.45) : "rgba(148, 163, 184, 0.65)";
+  ctx.lineWidth = 3.5;
   ctx.lineCap = "round";
-  line(ctx, SAFE_AREA.left, y, width - SAFE_AREA.right, y);
+  line(ctx, lx, y, rx, y);
+
+  if (dark) {
+    // Ticks técnicos nas extremidades do chão
+    ctx.lineWidth = 2;
+    line(ctx, lx, y - 6, lx, y + 6);
+    line(ctx, rx, y - 6, rx, y + 6);
+  }
 }
 
 export const CENARIOS = {
-  intro(ctx, t, p, width) {
-    // Moeda flutuante simples e setas de mercado
+  intro(ctx, t, p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
     const floatY = Math.sin(t * 3) * 10;
     const cx = width / 2;
     const cy = 320 + floatY;
-    ctx.fillStyle = "#facc15";
-    ctx.strokeStyle = "#b45309";
-    ctx.lineWidth = 8;
+
+    // Anéis blueprint concêntricos atrás da moeda
+    ctx.save();
+    ctx.strokeStyle = hexToRgba(acento, 0.3);
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([10, 10]);
     ctx.beginPath();
-    ctx.arc(cx, cy, 88, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 134, t * 0.4, t * 0.4 + Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = hexToRgba(acento, 0.1);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 114, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Moeda marca-texto
+    ctx.fillStyle = BRAND.accent;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 86, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#78350f";
+    ctx.fillStyle = BRAND.ink;
     ctx.font = `bold 80px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("$", cx, cy + 28);
 
-    ctx.fillStyle = "#16a34a";
-    ctx.font = `bold 38px ${FONT_FAMILY}`;
-    ctx.fillText("▲ +12%", cx - 170, 210 - floatY * 0.5);
-    ctx.fillStyle = "#dc2626";
-    ctx.fillText("▼ -8%", cx + 170, 440 + floatY * 0.5);
+    ctx.fillStyle = BRAND.up;
+    ctx.font = `bold 36px ${FONT_FAMILY}`;
+    ctx.fillText("▲ +12%", cx - 185, 210 - floatY * 0.5);
+    ctx.fillStyle = BRAND.down;
+    ctx.fillText("▼ -8%", cx + 185, 430 + floatY * 0.5);
   },
 
-  bolsa_alta(ctx, t, p, width) {
-    drawChartBox(ctx, 50, 120, 620, 380, "MERCADO EM ALTA");
+  bolsa_alta(ctx, t, p) {
+    drawChartBox(ctx, 50, 120, 620, 380, "MERCADO EM ALTA", { acento: BRAND.up });
     const pts = [
       [90, 450],
       [200, 400],
@@ -876,11 +1073,11 @@ export const CENARIOS = {
       [510, 270],
       [620, 185],
     ];
-    drawPolylineProgress(ctx, pts, 0.25 + p * 0.75, "#16a34a");
+    drawPolylineProgress(ctx, pts, 0.25 + p * 0.75, BRAND.up, 8, 476);
   },
 
-  bolsa_queda(ctx, t, p, width) {
-    drawChartBox(ctx, 50, 120, 620, 380, "QUEDA BRUSCA!");
+  bolsa_queda(ctx, t, p) {
+    drawChartBox(ctx, 50, 120, 620, 380, "QUEDA BRUSCA!", { acento: BRAND.down });
     const pts = [
       [90, 195],
       [190, 185],
@@ -889,43 +1086,53 @@ export const CENARIOS = {
       [500, 390],
       [620, 460],
     ];
-    drawPolylineProgress(ctx, pts, 0.2 + p * 0.8, "#dc2626");
+    drawPolylineProgress(ctx, pts, 0.2 + p * 0.8, BRAND.down, 8, 476);
   },
 
-  mesa_trade(ctx, t, p, width) {
-    // Mesa e monitor na parte superior
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(120, 430, 480, 24);
-    ctx.fillRect(150, 454, 24, 106);
-    ctx.fillRect(546, 454, 24, 106);
+  mesa_trade(ctx, t, _p, _width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
+    // Mesa dark Blueprint
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.border;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(120, 430, 480, 24, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = BRAND.border;
+    ctx.fillRect(154, 454, 22, 92);
+    ctx.fillRect(544, 454, 22, 92);
 
-    // Monitor
-    drawChartBox(ctx, 190, 180, 340, 220, "AO VIVO");
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(345, 400, 30, 30);
+    // Suporte e monitor
+    ctx.fillStyle = BRAND.border;
+    ctx.fillRect(344, 400, 32, 30);
+    drawChartBox(ctx, 180, 165, 360, 235, "AO VIVO", { acento });
 
-    // Velas (candlesticks) simples
+    // Velas (candlesticks)
     const candles = [
-      { x: 240, o: 330, c: 290, h: 275, l: 345 },
-      { x: 295, o: 290, c: 320, h: 275, l: 335 },
-      { x: 350, o: 320, c: 365, h: 310, l: 380 },
-      { x: 405, o: 365, c: 335, h: 325, l: 375 },
-      { x: 460, o: 335, c: 300 + Math.sin(t * 7) * 18, h: 285, l: 355 },
+      { x: 240, o: 335, c: 290, h: 270, l: 350 },
+      { x: 298, o: 290, c: 325, h: 275, l: 340 },
+      { x: 356, o: 325, c: 368, h: 310, l: 382 },
+      { x: 414, o: 368, c: 332, h: 320, l: 376 },
+      { x: 472, o: 332, c: 295 + Math.sin(t * 7) * 18, h: 278, l: 355 },
     ];
     for (const k of candles) {
       const up = k.c < k.o;
-      const color = up ? "#16a34a" : "#dc2626";
+      const color = up ? BRAND.up : BRAND.down;
       ctx.strokeStyle = color;
       ctx.lineWidth = 4;
       line(ctx, k.x, k.h, k.x, k.l);
       ctx.fillStyle = color;
       const top = Math.min(k.o, k.c);
-      ctx.fillRect(k.x - 12, top, 24, Math.max(6, Math.abs(k.c - k.o)));
+      ctx.beginPath();
+      ctx.roundRect(k.x - 12, top, 24, Math.max(8, Math.abs(k.c - k.o)), 4);
+      ctx.fill();
     }
   },
 
-  montanha_russa(ctx, t, p, width) {
-    drawChartBox(ctx, 50, 120, 620, 380, "LONGO PRAZO");
+  montanha_russa(ctx, t, p, _width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
+    drawChartBox(ctx, 50, 120, 620, 380, "LONGO PRAZO", { acento });
     const pts = [
       [90, 430],
       [170, 350],
@@ -936,94 +1143,128 @@ export const CENARIOS = {
       [550, 275],
       [625, 180],
     ];
-    drawPolylineProgress(ctx, pts, 1, "#2563eb", 7);
+    drawPolylineProgress(ctx, pts, 1, BRAND.cyan, 7, 476);
 
     // Linha tracejada de tendência
     ctx.save();
     ctx.setLineDash([12, 10]);
-    ctx.strokeStyle = "#16a34a";
+    ctx.strokeStyle = BRAND.up;
     ctx.lineWidth = 4;
     line(ctx, 90, 430, 625, 180);
     ctx.restore();
   },
 
-  cofre_moedas(ctx, t, p, width) {
-    const base = 540;
+  cofre_moedas(ctx, t, p, _width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.accent;
+    drawPanel(ctx, 60, 115, 600, 415, { acento });
+    const base = 500;
     const bars = [
-      { x: 130, h: 110 },
-      { x: 250, h: 175 },
-      { x: 370, h: 255 },
-      { x: 490, h: 350 },
+      { x: 118, h: 95 },
+      { x: 242, h: 155 },
+      { x: 366, h: 225 },
+      { x: 490, h: 300 },
     ];
     const grow = Math.min(1, 0.25 + p * 0.9);
     for (const b of bars) {
       const bh = b.h * grow;
-      ctx.fillStyle = "#16a34a";
-      ctx.fillRect(b.x, base - bh, 80, bh);
-      // Moeda no topo da coluna
-      ctx.fillStyle = "#facc15";
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 5;
+      ctx.fillStyle = hexToRgba(BRAND.up, 0.9);
+      ctx.strokeStyle = BRAND.ink;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(b.x + 40, base - bh - 34, 24, 0, Math.PI * 2);
+      ctx.roundRect(b.x, base - bh, 82, bh, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Moeda no topo da coluna
+      ctx.fillStyle = BRAND.accent;
+      ctx.strokeStyle = BRAND.ink;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(b.x + 41, base - bh - 34, 24, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
   },
 
-  cafeteria(ctx, t, p, width) {
+  cafeteria(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.warn;
+    drawPanel(ctx, 70, 110, 580, 420, { acento });
     // Placa
-    ctx.fillStyle = "#78350f";
-    ctx.fillRect(190, 120, 340, 74);
-    ctx.fillStyle = "#fef3c7";
-    ctx.font = `bold 40px ${FONT_FAMILY}`;
-    ctx.textAlign = "center";
-    ctx.fillText("CAFÉ", width / 2, 172);
-    // Balcão
-    ctx.fillStyle = "#b45309";
-    ctx.fillRect(110, 410, 500, 34);
-    ctx.fillStyle = "#92400e";
-    ctx.fillRect(140, 444, 440, 110);
-    // Xícara grande
-    ctx.fillStyle = "#fff";
-    ctx.strokeStyle = "#1e293b";
-    ctx.lineWidth = 6;
-    ctx.fillRect(305, 310, 110, 100);
-    ctx.strokeRect(305, 310, 110, 100);
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = acento;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(415, 360, 26, -Math.PI / 2, Math.PI / 2);
+    ctx.roundRect(195, 134, 330, 68, 12);
+    ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = BRAND.accent;
+    ctx.font = `bold 38px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("CAFÉ", width / 2, 182);
+
+    // Balcão
+    ctx.fillStyle = "#92400e";
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(120, 405, 480, 32, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#78350f";
+    ctx.beginPath();
+    ctx.roundRect(148, 437, 424, 72, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Xícara grande
+    ctx.fillStyle = BRAND.light;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(305, 305, 110, 100, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = BRAND.accent;
+    ctx.fillRect(309, 342, 102, 22);
+    ctx.strokeStyle = BRAND.light;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(415, 355, 25, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke();
+
     // Vapor animado
-    ctx.strokeStyle = "#94a3b8";
+    ctx.strokeStyle = BRAND.cyan;
     ctx.lineWidth = 5;
+    ctx.lineCap = "round";
     const sway = Math.sin(t * 5) * 10;
     for (const x of [335, 360, 385]) {
       ctx.beginPath();
-      ctx.moveTo(x, 294);
-      ctx.quadraticCurveTo(x + sway, 260, x - sway, 224);
+      ctx.moveTo(x, 289);
+      ctx.quadraticCurveTo(x + sway, 256, x - sway, 224);
       ctx.stroke();
     }
-    // Etiqueta +2
-    ctx.fillStyle = "#16a34a";
+
+    // Etiqueta x2
+    ctx.fillStyle = BRAND.up;
     ctx.font = `bold 44px ${FONT_FAMILY}`;
-    ctx.fillText("x2", 520, 340);
+    ctx.fillText("x2", 525, 338);
   },
 
-  loja_tenis(ctx, t, p, width) {
-    // Vitrine
-    ctx.fillStyle = "#f1f5f9";
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 5;
-    ctx.fillRect(110, 150, 500, 340);
-    ctx.strokeRect(110, 150, 500, 340);
+  loja_tenis(ctx, t, _p, _width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
+    drawPanel(ctx, 80, 125, 560, 385, { acento });
     // Prateleira
-    ctx.fillStyle = "#475569";
-    ctx.fillRect(140, 390, 440, 18);
+    ctx.fillStyle = BRAND.border;
+    ctx.beginPath();
+    ctx.roundRect(130, 392, 460, 18, 6);
+    ctx.fill();
+
     // Tênis estilizado
     const bounce = Math.sin(t * 4) * 5;
-    ctx.fillStyle = "#2563eb";
-    ctx.strokeStyle = "#1e3a8a";
-    ctx.lineWidth = 6;
+    ctx.fillStyle = BRAND.cyan;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 4;
+    ctx.lineJoin = "round";
     ctx.beginPath();
     ctx.moveTo(220, 370 + bounce);
     ctx.lineTo(250, 270 + bounce);
@@ -1035,219 +1276,303 @@ export const CENARIOS = {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Sola branca
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(222, 368 + bounce, 266, 16);
+
+    // Sola clara + detalhe marca
+    ctx.fillStyle = BRAND.light;
+    ctx.beginPath();
+    ctx.roundRect(222, 368 + bounce, 266, 17, 4);
+    ctx.fill();
+    ctx.fillStyle = BRAND.accent;
+    ctx.fillRect(305, 326 + bounce, 64, 14);
+
     // Etiqueta de saldo
-    ctx.fillStyle = "#16a34a";
-    ctx.font = `bold 40px ${FONT_FAMILY}`;
+    ctx.fillStyle = BRAND.up;
+    ctx.font = `bold 42px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
-    ctx.fillText("+$", 520, 235);
+    ctx.fillText("+$", 535, 232);
   },
 
-  garagem_luxo(ctx, t, p, width) {
-    // Casa estilizada (esquerda/fundo)
-    ctx.fillStyle = "#fef3c7";
-    ctx.strokeStyle = "#b45309";
-    ctx.lineWidth = 5;
-    ctx.fillRect(90, 230, 230, 190);
-    ctx.strokeRect(90, 230, 230, 190);
-    ctx.fillStyle = "#dc2626";
+  garagem_luxo(ctx, t, _p, _width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.purple;
+    drawPanel(ctx, 60, 120, 600, 375, { acento });
+
+    // Casa Blueprint estilizada (esquerda)
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.muted;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(70, 230);
-    ctx.lineTo(205, 130);
-    ctx.lineTo(340, 230);
+    ctx.roundRect(96, 240, 215, 184, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = acento;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.beginPath();
+    ctx.moveTo(78, 244);
+    ctx.lineTo(203, 152);
+    ctx.lineTo(328, 244);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#92400e";
-    ctx.fillRect(175, 330, 60, 90);
+    ctx.stroke();
+    // Janela acesa + porta
+    ctx.fillStyle = BRAND.accent;
+    ctx.beginPath();
+    ctx.roundRect(124, 278, 48, 42, 6);
+    ctx.fill();
+    ctx.fillStyle = BRAND.border;
+    ctx.beginPath();
+    ctx.roundRect(198, 338, 56, 86, 6);
+    ctx.fill();
+
     // Carro esportivo (direita)
     const drive = Math.sin(t * 4) * 6;
-    ctx.fillStyle = "#2563eb";
-    ctx.strokeStyle = "#1e3a8a";
-    ctx.lineWidth = 5;
-    ctx.fillRect(360 + drive, 330, 250, 65);
+    ctx.fillStyle = BRAND.cyan;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(400 + drive, 330);
-    ctx.lineTo(445 + drive, 275);
-    ctx.lineTo(545 + drive, 275);
-    ctx.lineTo(585 + drive, 330);
+    ctx.roundRect(355 + drive, 330, 250, 64, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(395 + drive, 332);
+    ctx.lineTo(440 + drive, 278);
+    ctx.lineTo(540 + drive, 278);
+    ctx.lineTo(580 + drive, 332);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath();
-    ctx.arc(415 + drive, 398, 28, 0, Math.PI * 2);
-    ctx.arc(560 + drive, 398, 28, 0, Math.PI * 2);
-    ctx.fill();
-    // Piso da garagem
-    ctx.strokeStyle = "#94a3b8";
-    ctx.lineWidth = 4;
-    line(ctx, 70, 426, 650, 426);
+    ctx.stroke();
+    // Farol
+    ctx.fillStyle = BRAND.accent;
+    ctx.fillRect(584 + drive, 348, 16, 12);
+    // Rodas
+    for (const wx of [412 + drive, 554 + drive]) {
+      ctx.fillStyle = BRAND.ink;
+      ctx.beginPath();
+      ctx.arc(wx, 396, 27, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = BRAND.muted;
+      ctx.beginPath();
+      ctx.arc(wx, 396, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Piso Blueprint
+    ctx.strokeStyle = hexToRgba(acento, 0.55);
+    ctx.lineWidth = 3;
+    line(ctx, 84, 428, 636, 428);
   },
 
   espaco_foguete(ctx, t, p, width) {
-    // Céu espacial
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(50, 110, 620, 410);
+    drawPanel(ctx, 50, 115, 620, 405, { acento: BRAND.cyan, fill: "#070c1a" });
+
+    // Órbitas tracejadas Blueprint
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.2)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    ctx.ellipse(width / 2, 340, 230, 120, -0.18, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
     // Estrelas
-    ctx.fillStyle = "#fff";
     const stars = [
-      [110, 170], [210, 260], [160, 390], [540, 190], [600, 320], [490, 430], [320, 150],
+      [110, 170, 4, BRAND.light],
+      [210, 260, 3.5, BRAND.cyan],
+      [160, 390, 4, BRAND.light],
+      [540, 190, 4, BRAND.light],
+      [600, 320, 3.5, BRAND.accent],
+      [490, 430, 4, BRAND.cyan],
+      [320, 150, 3.5, BRAND.light],
     ];
-    for (const [sx, sy] of stars) {
+    for (const [sx, sy, sr, col] of stars) {
+      ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
       ctx.fill();
     }
+
     // Foguete subindo
-    const ry = 420 - p * 190;
+    const ry = 395 - p * 165;
     const rx = width / 2;
     // Chama
-    ctx.fillStyle = t % 0.14 < 0.07 ? "#f97316" : "#facc15";
+    ctx.fillStyle = t % 0.14 < 0.07 ? "#f97316" : BRAND.accent;
     ctx.beginPath();
     ctx.moveTo(rx - 22, ry + 55);
-    ctx.lineTo(rx, ry + 115 + Math.sin(t * 24) * 10);
+    ctx.lineTo(rx, ry + 112 + Math.sin(t * 24) * 10);
     ctx.lineTo(rx + 22, ry + 55);
     ctx.closePath();
     ctx.fill();
     // Corpo
-    ctx.fillStyle = "#f8fafc";
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 4;
-    ctx.fillRect(rx - 30, ry - 45, 60, 100);
-    ctx.strokeRect(rx - 30, ry - 45, 60, 100);
+    ctx.fillStyle = BRAND.light;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(rx - 30, ry - 45, 60, 100, 8);
+    ctx.fill();
+    ctx.stroke();
     // Ponta
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = BRAND.down;
     ctx.beginPath();
     ctx.moveTo(rx - 30, ry - 45);
-    ctx.lineTo(rx, ry - 105);
+    ctx.lineTo(rx, ry - 102);
     ctx.lineTo(rx + 30, ry - 45);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     // Janela
-    ctx.fillStyle = "#38bdf8";
+    ctx.fillStyle = BRAND.cyan;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(rx, ry - 5, 14, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   },
 
-  banco_alerta(ctx, t, p, width) {
-    // Colunas e telhado de banco
-    ctx.fillStyle = "#e2e8f0";
-    ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 5;
+  banco_alerta(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.accent;
+    // Frontão dark Blueprint
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.muted;
+    ctx.lineWidth = 3.5;
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(110, 230);
-    ctx.lineTo(width / 2, 130);
-    ctx.lineTo(610, 230);
+    ctx.moveTo(100, 232);
+    ctx.lineTo(width / 2, 128);
+    ctx.lineTo(620, 232);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillRect(130, 230, 460, 260);
-    ctx.strokeRect(130, 230, 460, 260);
-    for (const cx of [180, 290, 400, 510]) {
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(cx, 260, 34, 200);
-      ctx.strokeRect(cx, 260, 34, 200);
+
+    // Base do banco
+    drawPanel(ctx, 120, 232, 480, 260, { acento, fill: BRAND.surface, border: BRAND.muted });
+
+    // Colunas
+    for (const cx of [174, 286, 398, 510]) {
+      ctx.fillStyle = "#243252";
+      ctx.strokeStyle = BRAND.muted;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(cx, 262, 36, 200, 6);
+      ctx.fill();
+      ctx.stroke();
     }
-    // Triângulo de alerta piscando
+
+    // Triângulo de alerta piscando (alto contraste no dark)
     if (Math.floor(t * 5) % 2 === 0) {
-      ctx.fillStyle = "#facc15";
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 6;
+      ctx.fillStyle = BRAND.accent;
+      ctx.strokeStyle = BRAND.ink;
+      ctx.lineWidth = 5;
+      ctx.lineJoin = "round";
       ctx.beginPath();
       ctx.moveTo(width / 2, 260);
-      ctx.lineTo(width / 2 - 75, 395);
-      ctx.lineTo(width / 2 + 75, 395);
+      ctx.lineTo(width / 2 - 76, 396);
+      ctx.lineTo(width / 2 + 76, 396);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#78350f";
+      ctx.fillStyle = BRAND.ink;
       ctx.font = `bold 74px ${FONT_FAMILY}`;
       ctx.textAlign = "center";
       ctx.fillText("!", width / 2, 382);
     }
   },
 
-  erro_sistema(ctx, t, p, width) {
+  erro_sistema(ctx, t, _p, width) {
     const shake = Math.sin(t * 36) * 5;
-    ctx.fillStyle = "#fef2f2";
-    ctx.strokeStyle = "#dc2626";
-    ctx.lineWidth = 8;
-    ctx.fillRect(95 + shake, 150, 530, 330);
-    ctx.strokeRect(95 + shake, 150, 530, 330);
+    drawPanel(ctx, 90 + shake, 145, 540, 335, {
+      acento: BRAND.down,
+      fill: "#1e111a",
+      border: BRAND.down,
+      lineWidth: 4,
+    });
     // Círculo com X
-    ctx.fillStyle = "#dc2626";
+    ctx.fillStyle = BRAND.down;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(width / 2 + shake, 275, 58, 0, Math.PI * 2);
+    ctx.arc(width / 2 + shake, 272, 58, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+    ctx.strokeStyle = BRAND.light;
     ctx.lineWidth = 12;
-    line(ctx, width / 2 - 24 + shake, 251, width / 2 + 24 + shake, 299);
-    line(ctx, width / 2 + 24 + shake, 251, width / 2 - 24 + shake, 299);
-    ctx.fillStyle = "#991b1b";
-    ctx.font = `bold 46px ${FONT_FAMILY}`;
+    ctx.lineCap = "round";
+    line(ctx, width / 2 - 24 + shake, 248, width / 2 + 24 + shake, 296);
+    line(ctx, width / 2 + 24 + shake, 248, width / 2 - 24 + shake, 296);
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = `bold 44px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
-    ctx.fillText("ERRO -2x", width / 2 + shake, 390);
+    ctx.fillText("ERRO -2x", width / 2 + shake, 392);
   },
 
-  bolsa_fechada(ctx, t, p, width) {
-    // Fachada apagada de prédio da bolsa com porta de aço fechada
-    ctx.fillStyle = "#cbd5e1";
-    ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 5;
+  bolsa_fechada(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
+    // Fachada dark Blueprint da bolsa
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.muted;
+    ctx.lineWidth = 3.5;
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(100, 175);
-    ctx.lineTo(width / 2, 75);
-    ctx.lineTo(620, 175);
+    ctx.moveTo(100, 210);
+    ctx.lineTo(width / 2, 118);
+    ctx.lineTo(620, 210);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(120, 175, 480, 225);
-    ctx.strokeRect(120, 175, 480, 225);
+    drawPanel(ctx, 120, 210, 480, 232, { acento, fill: BRAND.surface, border: BRAND.muted });
 
     // Letreiro apagado
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(160, 193, 400, 56);
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(160, 193, 400, 56);
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = BRAND.bg;
+    ctx.strokeStyle = BRAND.border;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(160, 230, 400, 56, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = BRAND.muted;
     ctx.font = `bold 32px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
-    ctx.fillText("BOLSA  $  ---", width / 2, 233);
+    ctx.fillText("BOLSA  $  ---", width / 2, 270);
 
     // Colunas
     for (const cx of [145, 225, 461, 541]) {
-      ctx.fillStyle = "#cbd5e1";
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 4;
-      ctx.fillRect(cx, 260, 34, 140);
-      ctx.strokeRect(cx, 260, 34, 140);
+      ctx.fillStyle = "#243252";
+      ctx.strokeStyle = BRAND.muted;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(cx, 300, 34, 134, 6);
+      ctx.fill();
+      ctx.stroke();
     }
 
     // Porta de aço fechada
-    ctx.fillStyle = "#475569";
-    ctx.fillRect(280, 265, 160, 135);
-    ctx.strokeStyle = "#334155";
+    ctx.fillStyle = BRAND.ink;
+    ctx.strokeStyle = BRAND.border;
     ctx.lineWidth = 3;
-    for (let ry = 285; ry < 400; ry += 19) {
-      line(ctx, 280, ry, 440, ry);
+    ctx.beginPath();
+    ctx.roundRect(280, 302, 160, 134, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = BRAND.border;
+    ctx.lineWidth = 2.5;
+    for (let ry = 322; ry < 430; ry += 18) {
+      line(ctx, 282, ry, 438, ry);
     }
 
-    // Faixa diagonal "FECHADA" acima da cabeça do stickman
+    // Faixa diagonal "FECHADA"
     const tilt = -0.09 + Math.sin(t * 2.5) * 0.015;
     ctx.save();
-    ctx.translate(width / 2, 315);
+    ctx.translate(width / 2, 355);
     ctx.rotate(tilt);
-    ctx.fillStyle = "#dc2626";
-    ctx.strokeStyle = "#7f1d1d";
+    ctx.fillStyle = BRAND.down;
+    ctx.strokeStyle = BRAND.ink;
     ctx.lineWidth = 4;
-    ctx.fillRect(-130, -26, 260, 52);
-    ctx.strokeRect(-130, -26, 260, 52);
-    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.roundRect(-130, -26, 260, 52, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = BRAND.light;
     ctx.font = `bold 34px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("FECHADA", 0, 12);
@@ -1478,9 +1803,9 @@ export function drawHookCard(ctx, texto, width, { t = 0, acento = "#2563eb", dur
   ctx.roundRect(-cardW / 2 + 6, -cardH / 2 + 6, cardW, cardH, 14);
   ctx.fill();
 
-  // Corpo escuro de alto contraste
-  ctx.fillStyle = "#0f172a";
-  ctx.strokeStyle = "#facc15";
+  // Corpo Blueprint de alto contraste
+  ctx.fillStyle = BRAND.surface;
+  ctx.strokeStyle = BRAND.accent;
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 14);
@@ -1522,21 +1847,21 @@ export function drawBadge(ctx, texto, width, { t = 0, acento = "#dc2626" } = {})
   ctx.scale(scale, scale);
 
   // Sombra deslocada
-  ctx.fillStyle = "#0f172a";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
   ctx.beginPath();
   ctx.roundRect(-badgeW / 2 + 4, -badgeH / 2 + 5, badgeW, badgeH, 12);
   ctx.fill();
 
-  // Corpo do carimbo
+  // Corpo do carimbo com contraste automático no texto
   ctx.fillStyle = acento;
-  ctx.strokeStyle = "#0f172a";
+  ctx.strokeStyle = BRAND.ink;
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.roundRect(-badgeW / 2, -badgeH / 2, badgeW, badgeH, 12);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = isDarkColor(acento) ? BRAND.light : BRAND.ink;
   ctx.fillText(label, 0, 1);
 
   ctx.restore();

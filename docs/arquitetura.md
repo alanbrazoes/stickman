@@ -58,11 +58,11 @@ Definidos no topo de `video/render.mjs` e em `video/lib.mjs`:
 
 - Resolução: `720x1280` (9:16)
 - Safe area (TikTok / Reels): `SAFE_AREA = { top: 120, right: 120, bottom: 290, left: 40 }` (área útil `560x870`, centro horizontal `x = 320`)
-- Ordem de camadas: fundo full-bleed → cenário de fundo atrás do stickman (fora do zoom da câmera, mantendo *shake*, `globalAlpha = 0.9`, escala `0.84` ou `0.68` com `y = 374` quando há card de título inicial, enquadrado na safe area) → chão alinhado (`baseY + 4`) → stickman à frente (`baseY = 805`, `scale = 0.92`, com zoom da câmera) → card de título / badge → legenda na safe area → barra de progresso
+- Ordem de camadas: fundo full-bleed Blueprint (`#0b1020`, grade dupla + brilho radial de `acento` + cantoneiras da `SAFE_AREA`) → cenário de fundo atrás do stickman (fora do zoom da câmera, mantendo *shake*, `globalAlpha = 0.96`, escala `0.62` com `y = 260` ou `0.52` com `y = 308` quando há hook, origem `y = 320`, recebendo `{ dark, acento }`) → chão luminoso alinhado (`baseY + 4`) → stickman à frente (`baseY = 805`, `scale = 0.92`, com zoom da câmera) → card de título / badge (contraste automático via `isDarkColor`) → legenda em chunks na safe area → barra de progresso
 - Taxa de quadros: `30 fps`
-- Fundo: `#faf8f5` (ou `tema` / `fundo` por cena) com grade e vinheta sutil
-- Traço do stickman: `#000`, `lineWidth = 14` (corpo) e `10` (cabeça com preenchimento `#fff`), `lineCap = "round"`, `lineJoin = "round"`
-- Legenda: caixa escura `rgba(15, 23, 42, 0.88)` com borda na cor `acento`, alinhada à `SAFE_AREA` (`bottom = 290px`, `right = 120px`, `left = 40px`), `bold 32px Poppins`, destaque karaokê em `#facc15` e palavras-chave em `#38bdf8`
+- Identidade visual (`BRAND` em `video/lib.mjs`): paleta-mãe **Blueprint / Dark Tech** (`#0b1020`, cartões `#121a30`, borda `#334155`, acento fixo `#facc15` e ciano `#38bdf8`). Todos os `TEMAS` mantêm o fundo `#0b1020` variando apenas o `acento` semântico.
+- Stickman: corpo sólido `#f8fafc` com contorno `#0f172a` (`OUTLINE_W = 3`), expressão `#0f172a` dentro da cabeça branca, camiseta assinatura `#facc15` e short `#cbd5e1` (sem sombra/gravata)
+- Legenda: chunks de 2–4 palavras alinhados à `SAFE_AREA` (`bottom = 290px`, `right = 120px`, `left = 40px`), `bold 42px Poppins`, *pill* amarelo `#facc15` na palavra ativa (pulsando com `mouth`), contorno `#0f172a` e palavras-chave na cor `acento`
 
 A função `drawStickman(ctx, { pose, expressao, acessorio, t, p, x, baseY, scale })` recebe:
 
