@@ -846,18 +846,51 @@ export const CENARIOS = {
 
 const KEYWORD_RE = /R\$|\d|%|\b\d+x\b|\bIA\b|[!?]$/i;
 
-export function drawSubtitle(ctx, texto, width, height, { p = 0, acento = "#facc15" } = {}) {
+function easeOutBack(x) {
+  const t = Math.max(0, Math.min(1, x));
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+function wrapWordsToLines(ctx, items, maxWidth, spaceW) {
+  const lines = [];
+  let lineWords = [];
+  let lineW = 0;
+  for (const item of items) {
+    const nextW = lineWords.length ? lineW + spaceW + item.w : item.w;
+    if (nextW > maxWidth && lineWords.length) {
+      lines.push({ words: lineWords, width: lineW });
+      lineWords = [item];
+      lineW = item.w;
+    } else {
+      lineWords.push(item);
+      lineW = nextW;
+    }
+  }
+  if (lineWords.length) lines.push({ words: lineWords, width: lineW });
+  return lines;
+}
+
+export function drawSubtitle(
+  ctx,
+  texto,
+  width,
+  height,
+  { p = 0, acento = "#facc15", mouth = 0 } = {},
+) {
   const safeW = width - SAFE_AREA.left - SAFE_AREA.right;
   const safeCenterX = getSafeCenterX(width);
-  const fontSize = 32;
-  const lineHeight = 44;
-  const padX = 22;
-  const padY = 14;
+  const fontSize = 42;
+  const lineHeight = 56;
+  const padX = 16;
   const maxWidth = safeW - padX * 2;
 
   ctx.save();
   ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
   ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.miterLimit = 2;
 
   const words = texto.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) {
@@ -879,66 +912,210 @@ export function drawSubtitle(ctx, texto, width, height, { p = 0, acento = "#facc
     }
   }
 
-  const spaceW = ctx.measureText(" ").width * 1.45;
-  const lines = [];
-  let lineWords = [];
-  let lineW = 0;
+  // Agrupa em chunks curtos (2–4 palavras) para ritmo dinâmico (Shorts/Reels)
+  const spaceW = Math.max(ctx.measureText(" ").width * 2.1, 24);
+  const chunks = [];
+  let current = [];
+  let currentChars = 0;
+  let currentW = 0;
 
   for (let i = 0; i < words.length; i++) {
     const text = words[i];
     const w = ctx.measureText(text).width;
-    const nextW = lineWords.length ? lineW + spaceW + w : w;
-    if (nextW > maxWidth && lineWords.length) {
-      lines.push({ words: lineWords, width: lineW });
-      lineWords = [{ text, w, idx: i }];
-      lineW = w;
+    const item = { text, w, idx: i };
+    const nextW = current.length ? currentW + spaceW + w : w;
+    const maxWords = currentChars + text.length <= 18 ? 4 : 3;
+    const mustBreak =
+      current.length > 0 && (current.length >= maxWords || (current.length >= 2 && nextW > maxWidth));
+    if (mustBreak) {
+      chunks.push(current);
+      current = [item];
+      currentChars = text.length;
+      currentW = w;
     } else {
-      lineWords.push({ text, w, idx: i });
-      lineW = nextW;
+      current.push(item);
+      currentChars += text.length;
+      currentW = nextW;
     }
   }
-  if (lineWords.length) lines.push({ words: lineWords, width: lineW });
+  if (current.length) chunks.push(current);
 
-  const boxW = Math.min(safeW, Math.max(...lines.map((l) => l.width)) + padX * 2);
-  const boxH = lines.length * lineHeight + padY * 2;
-  const boxX = safeCenterX - boxW / 2;
-  const boxY = height - SAFE_AREA.bottom - boxH;
+  const activeChunk =
+    chunks.find((ch) => ch.some((item) => item.idx === activeIdx)) ?? chunks[chunks.length - 1];
 
-  // Caixa de alto contraste dentro da safe area (TikTok / Reels)
-  ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-  ctx.strokeStyle = acento;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.roundRect(boxX, boxY, boxW, boxH, 18);
-  ctx.fill();
-  ctx.stroke();
+  const lines = wrapWordsToLines(ctx, activeChunk, maxWidth, spaceW);
+  const totalH = lines.length * lineHeight;
+  const startY = height - SAFE_AREA.bottom - totalH + lineHeight / 2;
 
-  ctx.textAlign = "left";
   lines.forEach((lineObj, li) => {
-    let x = safeCenterX - lineObj.width / 2;
-    const y = boxY + padY + li * lineHeight + lineHeight / 2;
+    // Espaço extra ao redor da palavra ativa para o pill nunca cobrir a vizinha
+    const activeExtra = 10;
+    const extraW = lineObj.words.some((item) => item.idx === activeIdx) ? activeExtra * 2 : 0;
+    let x = safeCenterX - (lineObj.width + extraW) / 2;
+    const y = startY + li * lineHeight;
 
     for (const item of lineObj.words) {
       const isActive = item.idx === activeIdx;
       const isKeyword = KEYWORD_RE.test(item.text);
 
+      if (isActive) x += activeExtra;
+
       ctx.save();
       ctx.translate(x + item.w / 2, y);
-      if (isActive) {
-        ctx.scale(1.05, 1.05);
-        ctx.fillStyle = "#facc15";
-      } else if (isKeyword) {
-        ctx.fillStyle = "#38bdf8";
-      } else {
-        ctx.fillStyle = "#f8fafc";
-      }
-      ctx.textAlign = "center";
-      ctx.fillText(item.text, 0, 0);
-      ctx.restore();
 
-      x += item.w + spaceW;
+      if (isActive) {
+        const pulse = 1.04 + Math.min(1, mouth) * 0.06;
+        ctx.scale(pulse, pulse);
+
+        const pillW = item.w + 18;
+        const pillH = fontSize + 14;
+        // Sombra dura do pill
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.roundRect(-pillW / 2 + 3, -pillH / 2 + 4, pillW, pillH, 12);
+        ctx.fill();
+
+        // Pill destaque na palavra ativa
+        ctx.fillStyle = "#facc15";
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "center";
+        ctx.fillText(item.text, 0, 1);
+      } else {
+        ctx.textAlign = "center";
+        // Sombra curta para destacar tanto em fundo claro quanto escuro
+        ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+        ctx.fillText(item.text, 2, 4);
+
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 9;
+        ctx.strokeText(item.text, 0, 0);
+
+        ctx.fillStyle = isKeyword ? acento : "#ffffff";
+        ctx.fillText(item.text, 0, 0);
+      }
+
+      ctx.restore();
+      x += item.w + spaceW + (isActive ? activeExtra : 0);
     }
   });
+
+  ctx.restore();
+}
+
+export function drawHookCard(ctx, texto, width, { t = 0, acento = "#2563eb", duration = 1.65 } = {}) {
+  if (!texto || t > duration) return;
+
+  const safeW = width - SAFE_AREA.left - SAFE_AREA.right;
+  const safeCenterX = getSafeCenterX(width);
+  const enter = easeOutBack(t / 0.28);
+  const exit = t > duration - 0.22 ? Math.max(0, (duration - t) / 0.22) : 1;
+  const scale = (0.65 + 0.35 * enter) * (0.9 + 0.1 * exit);
+  const alpha = Math.min(1, t / 0.12) * exit;
+
+  const label = texto.trim().toUpperCase();
+  const fontSize = 34;
+  const lineHeight = 40;
+  const padX = 24;
+  const padY = 16;
+  const maxWidth = safeW - padX * 2 - 16;
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
+  ctx.textBaseline = "middle";
+
+  const spaceW = ctx.measureText(" ").width;
+  const items = label.split(/\s+/).filter(Boolean).map((text) => ({
+    text,
+    w: ctx.measureText(text).width,
+  }));
+  const lines = wrapWordsToLines(ctx, items, maxWidth, spaceW);
+  if (lines.length === 0) {
+    ctx.restore();
+    return;
+  }
+
+  const cardW = Math.min(safeW - 8, Math.max(...lines.map((l) => l.width)) + padX * 2);
+  const cardH = lines.length * lineHeight + padY * 2;
+  const centerY = SAFE_AREA.top + 8 + cardH / 2;
+
+  ctx.translate(safeCenterX, centerY);
+  ctx.rotate(-0.025);
+  ctx.scale(scale, scale);
+
+  // Sombra neo-brutalista deslocada
+  ctx.fillStyle = acento;
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2 + 7, -cardH / 2 + 7, cardW, cardH, 16);
+  ctx.fill();
+
+  // Corpo escuro de alto contraste
+  ctx.fillStyle = "#0f172a";
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f8fafc";
+  lines.forEach((lineObj, li) => {
+    const text = lineObj.words.map((w) => w.text).join(" ");
+    const y = -cardH / 2 + padY + li * lineHeight + lineHeight / 2;
+    ctx.fillText(text, 0, y);
+  });
+
+  ctx.restore();
+}
+
+export function drawBadge(ctx, texto, width, { t = 0, acento = "#dc2626" } = {}) {
+  if (!texto) return;
+
+  const enter = easeOutBack(t / 0.25);
+  const pulse = 1 + Math.sin(t * 7) * 0.03;
+  const scale = (0.4 + 0.6 * enter) * pulse;
+  const label = texto.trim().toUpperCase();
+
+  ctx.save();
+  ctx.font = `bold 26px ${FONT_FAMILY}`;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+
+  const textW = ctx.measureText(label).width;
+  const badgeW = textW + 30;
+  const badgeH = 48;
+  const anchorX = width - SAFE_AREA.right - badgeW / 2 - 4;
+  const anchorY = SAFE_AREA.top + 12 + badgeH / 2;
+
+  ctx.translate(anchorX, anchorY);
+  ctx.rotate(0.08);
+  ctx.scale(scale, scale);
+
+  // Sombra deslocada
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.roundRect(-badgeW / 2 + 4, -badgeH / 2 + 5, badgeW, badgeH, 12);
+  ctx.fill();
+
+  // Corpo do carimbo
+  ctx.fillStyle = acento;
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(-badgeW / 2, -badgeH / 2, badgeW, badgeH, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(label, 0, 1);
 
   ctx.restore();
 }

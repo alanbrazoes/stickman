@@ -6,7 +6,9 @@ import {
   ACESSORIOS,
   CENARIOS,
   drawBackground,
+  drawBadge,
   drawGround,
+  drawHookCard,
   drawProgressBar,
   drawStickman,
   drawSubtitle,
@@ -30,6 +32,38 @@ const ROTEIRO = "../roteiro.json";
 const AUDIO_DIR = "../audio";
 const OUTPUT = "video.mp4";
 
+const PLANOS = {
+  aberto: { scale: 1.0, focusY: HEIGHT * 0.48 },
+  medio: { scale: 1.12, focusY: 600 },
+  close: { scale: 1.24, focusY: 650 },
+};
+
+const TRANSICOES = {
+  fade: 5,
+  corte: 0,
+  slide: 6,
+  zoom: 6,
+};
+
+function escolherPlano(cena, idx) {
+  if (cena.plano) return cena.plano;
+  if (idx === 0) return "aberto";
+  if (cena.pose === "desespero" || cena.cenario === "erro_sistema" || cena.expressao === "surpreso") {
+    return "close";
+  }
+  if (cena.pose === "pensando" || cena.pose === "segurando") return "medio";
+  return "aberto";
+}
+
+function escolherTransicao(cena, hasShake) {
+  if (cena.transicao) return cena.transicao;
+  if (hasShake || cena.tema === "queda") return "corte";
+  if (cena.pose === "andando" || cena.tema === "alta" || cena.cenario === "montanha_russa") {
+    return "slide";
+  }
+  return "fade";
+}
+
 function validarRoteiro(cenas) {
   const erros = [];
   if (!Array.isArray(cenas) || cenas.length === 0) {
@@ -51,6 +85,12 @@ function validarRoteiro(cenas) {
       }
       if (c.tema && !TEMAS[c.tema]) {
         erros.push(`cena ${i}: tema desconhecido "${c.tema}".`);
+      }
+      if (c.plano && !PLANOS[c.plano]) {
+        erros.push(`cena ${i}: plano desconhecido "${c.plano}".`);
+      }
+      if (c.transicao && !(c.transicao in TRANSICOES)) {
+        erros.push(`cena ${i}: transicao desconhecida "${c.transicao}".`);
       }
     });
   }
@@ -129,21 +169,28 @@ for (let idx = 0; idx < cenas.length; idx++) {
   const acento = cena.acento ?? tema.acento;
   const hasShake =
     cena.shake ?? (cena.pose === "desespero" || cena.cenario === "erro_sistema" || cena.cenario === "bolsa_queda");
+  const planoKey = escolherPlano(cena, idx);
+  const plano = PLANOS[planoKey] ?? PLANOS.aberto;
+  const transicao = escolherTransicao(cena, hasShake);
+  const transFrames = idx > 0 ? (TRANSICOES[transicao] ?? TRANSITION_FRAMES) : 0;
+  const hookTexto = cena.hook === false ? null : (cena.hook ?? (idx === 0 ? cena.texto : null));
 
   for (let i = 0; i < total; i++) {
     const t = i / FPS;
     const p = i / Math.max(1, total - 1);
+    const mouth = envelopes[idx]?.[i] ?? 0;
 
-    // Câmera viva: zoom lento + shake curto nas cenas de impacto
-    const zoom = 1 + 0.05 * p;
+    // Câmera viva: zoom de impacto na abertura (cena 0) + enquadramento por plano + shake
+    const introPunch = idx === 0 && t < 0.4 ? Math.pow(1 - t / 0.4, 2) * 0.12 : 0;
+    const zoom = plano.scale * (1 + 0.05 * p) + introPunch;
     const shakeAmp = hasShake && t < 0.35 ? (1 - t / 0.35) * 9 : 0;
     const shakeX = shakeAmp ? Math.sin(t * 75) * shakeAmp : 0;
     const shakeY = shakeAmp ? Math.cos(t * 62) * shakeAmp * 0.6 : 0;
 
     ctx.save();
-    ctx.translate(SAFE_CENTER_X + shakeX, HEIGHT * 0.48 + shakeY);
+    ctx.translate(SAFE_CENTER_X + shakeX, plano.focusY + shakeY);
     ctx.scale(zoom, zoom);
-    ctx.translate(-SAFE_CENTER_X, -HEIGHT * 0.48);
+    ctx.translate(-SAFE_CENTER_X, -plano.focusY);
 
     // Camada 0: fundo global (full-bleed)
     drawBackground(ctx, WIDTH, HEIGHT, { fundo, acento });
@@ -172,19 +219,40 @@ for (let idx = 0; idx < cenas.length; idx++) {
       x: cena.x ?? SAFE_CENTER_X,
       baseY: STICKMAN_BASE_Y,
       scale: 0.92,
-      mouth: envelopes[idx]?.[i] ?? 0,
+      mouth,
     });
     ctx.restore();
 
-    drawSubtitle(ctx, cena.texto, WIDTH, HEIGHT, { p, acento });
+    // Camada 4: elementos de retenção (hook de abertura / badge flutuante)
+    if (hookTexto) {
+      drawHookCard(ctx, hookTexto, WIDTH, { t, acento });
+    }
+    if (cena.badge) {
+      drawBadge(ctx, cena.badge, WIDTH, { t, acento });
+    }
+
+    drawSubtitle(ctx, cena.texto, WIDTH, HEIGHT, { p, acento, mouth });
     drawProgressBar(ctx, WIDTH, (frameIndex + 1) / totalFrames, acento);
 
-    // Cross-fade curto entre cenas
-    if (idx > 0 && i < TRANSITION_FRAMES) {
-      const alpha = 1 - i / TRANSITION_FRAMES;
+    // Transição entre cenas (corte seco, fade, slide whip-pan ou zoom)
+    if (idx > 0 && i < transFrames) {
+      const tp = i / transFrames;
+      const easeOut = 1 - Math.pow(1 - tp, 3);
       ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(prevCanvas, 0, 0);
+      if (transicao === "slide") {
+        const offsetX = -easeOut * WIDTH;
+        ctx.drawImage(prevCanvas, offsetX, 0);
+      } else if (transicao === "zoom") {
+        const zs = 1 + easeOut * 0.25;
+        ctx.globalAlpha = 1 - easeOut;
+        ctx.translate(SAFE_CENTER_X, HEIGHT / 2);
+        ctx.scale(zs, zs);
+        ctx.translate(-SAFE_CENTER_X, -HEIGHT / 2);
+        ctx.drawImage(prevCanvas, 0, 0);
+      } else {
+        ctx.globalAlpha = 1 - tp;
+        ctx.drawImage(prevCanvas, 0, 0);
+      }
       ctx.restore();
     }
 
