@@ -57,19 +57,21 @@ Cada item do array representa uma cena:
 Definidos no topo de `video/render.mjs` e em `video/lib.mjs`:
 
 - Resolução: `720x1280` (9:16)
+- Safe area (TikTok / Reels): `SAFE_AREA = { top: 120, right: 120, bottom: 290, left: 40 }` (área útil `560x870`, centro horizontal `x = 320`)
+- Ordem de camadas: fundo full-bleed → cenário de fundo atrás do stickman (escalado em `0.88`, `globalAlpha = 0.9`, centralizado na safe area) → chão alinhado (`baseY + 4`) → stickman à frente (`baseY = 805`, `scale = 0.92`) → legenda na safe area → barra de progresso
 - Taxa de quadros: `30 fps`
 - Fundo: `#faf8f5` (ou `tema` / `fundo` por cena) com grade e vinheta sutil
 - Traço do stickman: `#000`, `lineWidth = 14` (corpo) e `10` (cabeça com preenchimento `#fff`), `lineCap = "round"`, `lineJoin = "round"`
-- Legenda: caixa escura `rgba(15, 23, 42, 0.88)` com borda na cor `acento`, área segura 9:16 (`bottomSafe = 155px`), `bold 36px Poppins`, destaque karaokê em `#facc15` e palavras-chave em `#38bdf8`
+- Legenda: caixa escura `rgba(15, 23, 42, 0.88)` com borda na cor `acento`, alinhada à `SAFE_AREA` (`bottom = 290px`, `right = 120px`, `left = 40px`), `bold 32px Poppins`, destaque karaokê em `#facc15` e palavras-chave em `#38bdf8`
 
-A função `drawStickman(ctx, { pose, expressao, acessorio, t, p, x, baseY })` recebe:
+A função `drawStickman(ctx, { pose, expressao, acessorio, t, p, x, baseY, scale })` recebe:
 
 - `pose`: nome da pose da cena.
 - `expressao`: nome da expressão facial.
 - `acessorio`: nome do acessório opcional (`ACESSORIOS`).
 - `t`: tempo decorrido na cena em segundos (`i / FPS`).
 - `p`: progresso normalizado da cena entre `0` e `1` (`i / Math.max(1, total - 1)`).
-- `x`, `baseY`: posição horizontal e linha do chão do personagem.
+- `x`, `baseY`, `scale`: posição horizontal (padrão `320` em `render.mjs`), linha dos pés (`805`) e escala (`0.92`) do personagem.
 
 ## Codificação (`ffmpeg`)
 

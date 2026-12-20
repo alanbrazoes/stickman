@@ -6,10 +6,12 @@ import {
   ACESSORIOS,
   CENARIOS,
   drawBackground,
+  drawGround,
   drawProgressBar,
   drawStickman,
   drawSubtitle,
   EXPRESSOES,
+  getSafeCenterX,
   POSES,
   TEMAS,
 } from "./lib.mjs";
@@ -22,6 +24,8 @@ const WIDTH = 720;
 const HEIGHT = 1280;
 const FPS = 30;
 const TRANSITION_FRAMES = 5;
+const SAFE_CENTER_X = getSafeCenterX(WIDTH);
+const STICKMAN_BASE_Y = 805;
 const ROTEIRO = "../roteiro.json";
 const AUDIO_DIR = "../audio";
 const OUTPUT = "video.mp4";
@@ -137,21 +141,37 @@ for (let idx = 0; idx < cenas.length; idx++) {
     const shakeY = shakeAmp ? Math.cos(t * 62) * shakeAmp * 0.6 : 0;
 
     ctx.save();
-    ctx.translate(WIDTH / 2 + shakeX, HEIGHT * 0.52 + shakeY);
+    ctx.translate(SAFE_CENTER_X + shakeX, HEIGHT * 0.48 + shakeY);
     ctx.scale(zoom, zoom);
-    ctx.translate(-WIDTH / 2, -HEIGHT * 0.52);
+    ctx.translate(-SAFE_CENTER_X, -HEIGHT * 0.48);
 
+    // Camada 0: fundo global (full-bleed)
     drawBackground(ctx, WIDTH, HEIGHT, { fundo, acento });
-    if (drawCenario) drawCenario(ctx, t, p, WIDTH, HEIGHT);
 
+    // Camada 1: cenário de fundo atrás do stickman, enquadrado na safe area
+    if (drawCenario) {
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.translate(SAFE_CENTER_X, 355);
+      ctx.scale(0.88, 0.88);
+      ctx.translate(-WIDTH / 2, -330);
+      drawCenario(ctx, t, p, WIDTH, HEIGHT);
+      ctx.restore();
+    }
+
+    // Camada 2: chão alinhado aos pés do personagem dentro da safe area
+    drawGround(ctx, WIDTH, STICKMAN_BASE_Y + 4);
+
+    // Camada 3: personagem em primeiro plano
     drawStickman(ctx, {
       pose: cena.pose,
       expressao: cena.expressao,
       acessorio: cena.acessorio,
       t,
       p,
-      x: cena.x ?? WIDTH / 2,
-      baseY: 975,
+      x: cena.x ?? SAFE_CENTER_X,
+      baseY: STICKMAN_BASE_Y,
+      scale: 0.92,
       mouth: envelopes[idx]?.[i] ?? 0,
     });
     ctx.restore();

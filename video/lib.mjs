@@ -350,8 +350,19 @@ export function drawProgressBar(ctx, width, progress, acento = "#2563eb") {
   ctx.fillRect(0, 0, Math.max(0, Math.min(1, progress)) * width, h);
 }
 
-export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 1030, mouth = 0 }) {
-  const walkX = pose === "andando" ? x - 120 + p * 240 : x;
+export const SAFE_AREA = {
+  top: 120,
+  right: 120,
+  bottom: 290,
+  left: 40,
+};
+
+export function getSafeCenterX(width) {
+  return (SAFE_AREA.left + (width - SAFE_AREA.right)) / 2;
+}
+
+export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 805, scale = 0.92, mouth = 0 }) {
+  const walkX = pose === "andando" ? x - 110 + p * 220 : x;
   const shakeX = pose === "desespero" ? Math.sin(t * 28) * 3 : 0;
   const bob =
     pose === "andando"
@@ -366,7 +377,7 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
   const c1 = 1.7;
   const c3 = c1 + 1;
   const easeOut = 1 + c3 * Math.pow(enterT - 1, 3) + c1 * Math.pow(enterT - 1, 2);
-  const enterScale = 0.92 + 0.08 * easeOut;
+  const enterScale = (0.92 + 0.08 * easeOut) * scale;
 
   const cx = walkX + shakeX;
   const hipY = baseY - 130 + bob;
@@ -375,8 +386,8 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
   const sY = neckY + 25;
 
   // Sombra suave no chão
-  const shadowScale = Math.max(0.75, 1 + bob / 90);
-  ctx.fillStyle = "rgba(15, 23, 42, 0.12)";
+  const shadowScale = Math.max(0.75, 1 + bob / 90) * scale;
+  ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
   ctx.beginPath();
   ctx.ellipse(cx, baseY + 4, 58 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -474,15 +485,15 @@ function drawPolylineProgress(ctx, points, progress, color, lineWidth = 8) {
   ctx.fill();
 }
 
-function drawGround(ctx, width, y = 1036) {
-  ctx.strokeStyle = "#cbd5e1";
+export function drawGround(ctx, width, y = 809) {
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
   ctx.lineWidth = 4;
-  line(ctx, 60, y, width - 60, y);
+  ctx.lineCap = "round";
+  line(ctx, SAFE_AREA.left, y, width - SAFE_AREA.right, y);
 }
 
 export const CENARIOS = {
   intro(ctx, t, p, width) {
-    drawGround(ctx, width);
     // Moeda flutuante simples e setas de mercado
     const floatY = Math.sin(t * 3) * 10;
     const cx = width / 2;
@@ -508,7 +519,6 @@ export const CENARIOS = {
   },
 
   bolsa_alta(ctx, t, p, width) {
-    drawGround(ctx, width);
     drawChartBox(ctx, 50, 120, 620, 380, "MERCADO EM ALTA");
     const pts = [
       [90, 450],
@@ -522,7 +532,6 @@ export const CENARIOS = {
   },
 
   bolsa_queda(ctx, t, p, width) {
-    drawGround(ctx, width);
     drawChartBox(ctx, 50, 120, 620, 380, "QUEDA BRUSCA!");
     const pts = [
       [90, 195],
@@ -536,7 +545,6 @@ export const CENARIOS = {
   },
 
   mesa_trade(ctx, t, p, width) {
-    drawGround(ctx, width);
     // Mesa e monitor na parte superior
     ctx.fillStyle = "#334155";
     ctx.fillRect(120, 430, 480, 24);
@@ -569,7 +577,6 @@ export const CENARIOS = {
   },
 
   montanha_russa(ctx, t, p, width) {
-    drawGround(ctx, width);
     drawChartBox(ctx, 50, 120, 620, 380, "LONGO PRAZO");
     const pts = [
       [90, 430],
@@ -593,7 +600,6 @@ export const CENARIOS = {
   },
 
   cofre_moedas(ctx, t, p, width) {
-    drawGround(ctx, width);
     const base = 540;
     const bars = [
       { x: 130, h: 110 },
@@ -618,7 +624,6 @@ export const CENARIOS = {
   },
 
   cafeteria(ctx, t, p, width) {
-    drawGround(ctx, width);
     // Placa
     ctx.fillStyle = "#78350f";
     ctx.fillRect(190, 120, 340, 74);
@@ -657,7 +662,6 @@ export const CENARIOS = {
   },
 
   loja_tenis(ctx, t, p, width) {
-    drawGround(ctx, width);
     // Vitrine
     ctx.fillStyle = "#f1f5f9";
     ctx.strokeStyle = "#64748b";
@@ -694,7 +698,6 @@ export const CENARIOS = {
   },
 
   garagem_luxo(ctx, t, p, width) {
-    drawGround(ctx, width);
     // Casa estilizada (esquerda/fundo)
     ctx.fillStyle = "#fef3c7";
     ctx.strokeStyle = "#b45309";
@@ -735,7 +738,6 @@ export const CENARIOS = {
   },
 
   espaco_foguete(ctx, t, p, width) {
-    drawGround(ctx, width);
     // Céu espacial
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(50, 110, 620, 410);
@@ -782,7 +784,6 @@ export const CENARIOS = {
   },
 
   banco_alerta(ctx, t, p, width) {
-    drawGround(ctx, width);
     // Colunas e telhado de banco
     ctx.fillStyle = "#e2e8f0";
     ctx.strokeStyle = "#475569";
@@ -821,7 +822,6 @@ export const CENARIOS = {
   },
 
   erro_sistema(ctx, t, p, width) {
-    drawGround(ctx, width);
     const shake = Math.sin(t * 36) * 5;
     ctx.fillStyle = "#fef2f2";
     ctx.strokeStyle = "#dc2626";
@@ -847,12 +847,13 @@ export const CENARIOS = {
 const KEYWORD_RE = /R\$|\d|%|\b\d+x\b|\bIA\b|[!?]$/i;
 
 export function drawSubtitle(ctx, texto, width, height, { p = 0, acento = "#facc15" } = {}) {
-  const fontSize = 36;
-  const lineHeight = 50;
-  const maxWidth = width - 112;
-  const padX = 24;
-  const padY = 16;
-  const bottomSafe = 155;
+  const safeW = width - SAFE_AREA.left - SAFE_AREA.right;
+  const safeCenterX = getSafeCenterX(width);
+  const fontSize = 32;
+  const lineHeight = 44;
+  const padX = 22;
+  const padY = 14;
+  const maxWidth = safeW - padX * 2;
 
   ctx.save();
   ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
@@ -898,12 +899,12 @@ export function drawSubtitle(ctx, texto, width, height, { p = 0, acento = "#facc
   }
   if (lineWords.length) lines.push({ words: lineWords, width: lineW });
 
-  const boxW = Math.min(width - 56, Math.max(...lines.map((l) => l.width)) + padX * 2);
+  const boxW = Math.min(safeW, Math.max(...lines.map((l) => l.width)) + padX * 2);
   const boxH = lines.length * lineHeight + padY * 2;
-  const boxX = (width - boxW) / 2;
-  const boxY = height - bottomSafe - boxH;
+  const boxX = safeCenterX - boxW / 2;
+  const boxY = height - SAFE_AREA.bottom - boxH;
 
-  // Caixa de alto contraste em área segura 9:16
+  // Caixa de alto contraste dentro da safe area (TikTok / Reels)
   ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
   ctx.strokeStyle = acento;
   ctx.lineWidth = 3;
@@ -914,7 +915,7 @@ export function drawSubtitle(ctx, texto, width, height, { p = 0, acento = "#facc
 
   ctx.textAlign = "left";
   lines.forEach((lineObj, li) => {
-    let x = (width - lineObj.width) / 2;
+    let x = safeCenterX - lineObj.width / 2;
     const y = boxY + padY + li * lineHeight + lineHeight / 2;
 
     for (const item of lineObj.words) {
