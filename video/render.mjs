@@ -35,8 +35,8 @@ const OUTPUT = "video.mp4";
 
 const PLANOS = {
   aberto: { scale: 1.0, focusY: HEIGHT * 0.48 },
-  medio: { scale: 1.12, focusY: 600 },
-  close: { scale: 1.24, focusY: 650 },
+  medio: { scale: 1.09, focusY: 540 },
+  close: { scale: 1.14, focusY: 460 },
 };
 
 const TRANSICOES = {
@@ -191,24 +191,26 @@ for (let idx = 0; idx < cenas.length; idx++) {
     const shakeX = shakeAmp ? Math.sin(t * 75) * shakeAmp : 0;
     const shakeY = shakeAmp ? Math.cos(t * 62) * shakeAmp * 0.6 : 0;
 
-    ctx.save();
-    ctx.translate(SAFE_CENTER_X + shakeX, plano.focusY + shakeY);
-    ctx.scale(zoom, zoom);
-    ctx.translate(-SAFE_CENTER_X, -plano.focusY);
-
-    // Camada 0: fundo global (full-bleed)
+    // Camada 0: fundo global (full-bleed, fora do zoom para evitar borda vazia no shake)
     drawBackground(ctx, WIDTH, HEIGHT, { fundo, acento, dark: isDark });
 
-    // Camada 1: cenário de fundo atrás do stickman, enquadrado na safe area
+    // Camada 1: cenário de fundo atrás do stickman, sempre contido na safe area (sem zoom que corte margens)
     if (drawCenario) {
+      const cenarioScale = hookTexto ? 0.68 : 0.84;
+      const cenarioY = hookTexto ? 374 : 355;
       ctx.save();
       ctx.globalAlpha = 0.9;
-      ctx.translate(SAFE_CENTER_X, 355);
-      ctx.scale(0.88, 0.88);
+      ctx.translate(SAFE_CENTER_X + shakeX, cenarioY + shakeY);
+      ctx.scale(cenarioScale, cenarioScale);
       ctx.translate(-WIDTH / 2, -330);
       drawCenario(ctx, t, p, WIDTH, HEIGHT);
       ctx.restore();
     }
+
+    ctx.save();
+    ctx.translate(SAFE_CENTER_X + shakeX, plano.focusY + shakeY);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-SAFE_CENTER_X, -plano.focusY);
 
     // Camada 2: chão alinhado aos pés do personagem dentro da safe area
     drawGround(ctx, WIDTH, STICKMAN_BASE_Y + 4, { dark: isDark });

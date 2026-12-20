@@ -58,7 +58,7 @@ Definidos no topo de `video/render.mjs` e em `video/lib.mjs`:
 
 - Resolução: `720x1280` (9:16)
 - Safe area (TikTok / Reels): `SAFE_AREA = { top: 120, right: 120, bottom: 290, left: 40 }` (área útil `560x870`, centro horizontal `x = 320`)
-- Ordem de camadas: fundo full-bleed → cenário de fundo atrás do stickman (escalado em `0.88`, `globalAlpha = 0.9`, centralizado na safe area) → chão alinhado (`baseY + 4`) → stickman à frente (`baseY = 805`, `scale = 0.92`) → legenda na safe area → barra de progresso
+- Ordem de camadas: fundo full-bleed → cenário de fundo atrás do stickman (fora do zoom da câmera, mantendo *shake*, `globalAlpha = 0.9`, escala `0.84` ou `0.68` com `y = 374` quando há card de título inicial, enquadrado na safe area) → chão alinhado (`baseY + 4`) → stickman à frente (`baseY = 805`, `scale = 0.92`, com zoom da câmera) → card de título / badge → legenda na safe area → barra de progresso
 - Taxa de quadros: `30 fps`
 - Fundo: `#faf8f5` (ou `tema` / `fundo` por cena) com grade e vinheta sutil
 - Traço do stickman: `#000`, `lineWidth = 14` (corpo) e `10` (cabeça com preenchimento `#fff`), `lineCap = "round"`, `lineJoin = "round"`

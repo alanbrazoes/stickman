@@ -1188,7 +1188,7 @@ export const CENARIOS = {
     ctx.fillStyle = "#991b1b";
     ctx.font = `bold 46px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
-    ctx.fillText("ERRO -2x", width / 2 + shake, 415);
+    ctx.fillText("ERRO -2x", width / 2 + shake, 390);
   },
 
   bolsa_fechada(ctx, t, p, width) {
@@ -1431,17 +1431,28 @@ export function drawHookCard(ctx, texto, width, { t = 0, acento = "#2563eb", dur
   const alpha = Math.min(1, t / 0.12) * exit;
 
   const label = texto.trim().toUpperCase();
-  const fontSize = 34;
-  const lineHeight = 40;
-  const padX = 24;
-  const padY = 16;
-  const maxWidth = safeW - padX * 2 - 16;
+  const padX = 20;
+  const padY = 12;
+  const maxWidth = safeW - padX * 2 - 12;
 
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
   ctx.textBaseline = "middle";
 
+  // Mantém o card compacto (prioriza 1 linha) para não cobrir o cenário principal
+  let fontSize = 30;
+  let lineHeight = 36;
+  ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
+  if (ctx.measureText(label).width > maxWidth) {
+    fontSize = 28;
+    lineHeight = 34;
+    ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
+    if (ctx.measureText(label).width > maxWidth) {
+      fontSize = 26;
+      lineHeight = 32;
+      ctx.font = `bold ${fontSize}px ${FONT_FAMILY}`;
+    }
+  }
   const spaceW = ctx.measureText(" ").width;
   const items = label.split(/\s+/).filter(Boolean).map((text) => ({
     text,
@@ -1455,16 +1466,16 @@ export function drawHookCard(ctx, texto, width, { t = 0, acento = "#2563eb", dur
 
   const cardW = Math.min(safeW - 8, Math.max(...lines.map((l) => l.width)) + padX * 2);
   const cardH = lines.length * lineHeight + padY * 2;
-  const centerY = SAFE_AREA.top + 8 + cardH / 2;
+  const centerY = SAFE_AREA.top + cardH / 2;
 
   ctx.translate(safeCenterX, centerY);
-  ctx.rotate(-0.025);
+  ctx.rotate(-0.012);
   ctx.scale(scale, scale);
 
   // Sombra neo-brutalista deslocada
   ctx.fillStyle = acento;
   ctx.beginPath();
-  ctx.roundRect(-cardW / 2 + 7, -cardH / 2 + 7, cardW, cardH, 16);
+  ctx.roundRect(-cardW / 2 + 6, -cardH / 2 + 6, cardW, cardH, 14);
   ctx.fill();
 
   // Corpo escuro de alto contraste
@@ -1472,7 +1483,7 @@ export function drawHookCard(ctx, texto, width, { t = 0, acento = "#2563eb", dur
   ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 16);
+  ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 14);
   ctx.fill();
   ctx.stroke();
 
