@@ -9,99 +9,274 @@ function line(ctx, x1, y1, x2, y2) {
   ctx.stroke();
 }
 
-export const POSES = {
-  parado(ctx, cx, sY, hipY) {
-    line(ctx, cx, sY, cx - 55, sY + 75);
-    line(ctx, cx, sY, cx + 55, sY + 75);
-    line(ctx, cx, hipY, cx - 38, hipY + 130);
-    line(ctx, cx, hipY, cx + 38, hipY + 130);
-  },
+const OUTLINE_W = 3;
+const LIMB_OUTER = 11;
+const LIMB_INNER = 5;
 
-  acenando(ctx, cx, sY, hipY, t) {
-    const wave = Math.sin(t * 9) * 26;
-    line(ctx, cx, sY, cx - 60, sY + 70);
-    line(ctx, cx, sY, cx + 58, sY - 32);
-    line(ctx, cx + 58, sY - 32, cx + 88 + wave, sY - 102);
-    line(ctx, cx, hipY, cx - 40, hipY + 130);
-    line(ctx, cx, hipY, cx + 40, hipY + 130);
-  },
+function drawTubeLimb(ctx, pts, strokeColor, bgColor) {
+  if (pts.length < 2) return;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) {
+    ctx.lineTo(pts[i][0], pts[i][1]);
+  }
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = LIMB_OUTER;
+  ctx.stroke();
+  ctx.strokeStyle = bgColor;
+  ctx.lineWidth = LIMB_INNER;
+  ctx.stroke();
+}
 
-  andando(ctx, cx, sY, hipY, t) {
+function drawMittenHand(ctx, x, y, angle, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = color;
+  // Palma estilo luva
+  ctx.beginPath();
+  ctx.ellipse(2, 0, 7.5, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Polegar simples
+  ctx.beginPath();
+  ctx.ellipse(0, -5, 3.2, 4.2, -0.45, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFoot(ctx, x, y, dir, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x + dir * 5.5, y + 1, 13.5, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawLimbPair(ctx, { leftArm, rightArm, leftLeg, rightLeg }, strokeColor, bgColor) {
+  drawTubeLimb(ctx, leftLeg, strokeColor, bgColor);
+  drawTubeLimb(ctx, rightLeg, strokeColor, bgColor);
+  const lf = leftLeg[leftLeg.length - 1];
+  const rf = rightLeg[rightLeg.length - 1];
+  drawFoot(ctx, lf[0], lf[1], -1, strokeColor);
+  drawFoot(ctx, rf[0], rf[1], 1, strokeColor);
+
+  drawTubeLimb(ctx, leftArm, strokeColor, bgColor);
+  drawTubeLimb(ctx, rightArm, strokeColor, bgColor);
+  const l1 = leftArm[leftArm.length - 2];
+  const l2 = leftArm[leftArm.length - 1];
+  const r1 = rightArm[rightArm.length - 2];
+  const r2 = rightArm[rightArm.length - 1];
+  drawMittenHand(ctx, l2[0], l2[1], Math.atan2(l2[1] - l1[1], l2[0] - l1[0]), strokeColor);
+  drawMittenHand(ctx, r2[0], r2[1], Math.atan2(r2[1] - r1[1], r2[0] - r1[0]), strokeColor);
+}
+
+function getPoseJoints(pose, cx, sY, hipY, t, baseY) {
+  const footY = baseY - 6;
+  const lsX = cx - 26;
+  const rsX = cx + 26;
+  const llX = cx - 12;
+  const rlX = cx + 12;
+  const straightLegs = {
+    leftLeg: [
+      [llX, hipY],
+      [llX - 2, footY],
+    ],
+    rightLeg: [
+      [rlX, hipY],
+      [rlX + 2, footY],
+    ],
+  };
+
+  if (pose === "acenando") {
+    const wave = Math.sin(t * 9) * 18;
+    return {
+      leftArm: [
+        [lsX, sY],
+        [lsX - 10, sY + 56],
+        [lsX - 12, sY + 112],
+      ],
+      rightArm: [
+        [rsX, sY],
+        [rsX + 34, sY - 24],
+        [rsX + 52 + wave, sY - 82],
+      ],
+      ...straightLegs,
+    };
+  }
+
+  if (pose === "andando") {
     const s = Math.sin(t * 6);
-    line(ctx, cx, sY, cx - s * 58, sY + 75);
-    line(ctx, cx, sY, cx + s * 58, sY + 75);
-    line(ctx, cx, hipY, cx - s * 62, hipY + 125);
-    line(ctx, cx, hipY, cx + s * 62, hipY + 125);
-  },
+    return {
+      leftArm: [
+        [lsX, sY],
+        [lsX - 8 - s * 22, sY + 56],
+        [lsX - 6 - s * 38, sY + 106],
+      ],
+      rightArm: [
+        [rsX, sY],
+        [rsX + 8 + s * 22, sY + 56],
+        [rsX + 6 + s * 38, sY + 106],
+      ],
+      leftLeg: [
+        [llX, hipY],
+        [llX - s * 22, hipY + (footY - hipY) * 0.5],
+        [llX - s * 42, footY],
+      ],
+      rightLeg: [
+        [rlX, hipY],
+        [rlX + s * 22, hipY + (footY - hipY) * 0.5],
+        [rlX + s * 42, footY],
+      ],
+    };
+  }
 
-  apontando(ctx, cx, sY, hipY, t) {
-    const pulse = Math.sin(t * 4) * 6;
-    line(ctx, cx, sY, cx - 58, sY + 70);
-    line(ctx, cx, sY, cx + 135 + pulse, sY - 22);
-    line(ctx, cx, hipY, cx - 42, hipY + 130);
-    line(ctx, cx, hipY, cx + 42, hipY + 130);
-  },
+  if (pose === "apontando") {
+    const pulse = Math.sin(t * 4) * 5;
+    return {
+      leftArm: [
+        [lsX, sY],
+        [lsX - 10, sY + 56],
+        [lsX - 12, sY + 112],
+      ],
+      rightArm: [
+        [rsX, sY],
+        [rsX + 52, sY - 6],
+        [rsX + 104 + pulse, sY - 12],
+      ],
+      ...straightLegs,
+    };
+  }
 
-  comemorando(ctx, cx, sY, hipY, t) {
-    const sway = Math.sin(t * 10) * 14;
-    line(ctx, cx, sY, cx - 58, sY - 40);
-    line(ctx, cx - 58, sY - 40, cx - 80 + sway, sY - 115);
-    line(ctx, cx, sY, cx + 58, sY - 40);
-    line(ctx, cx + 58, sY - 40, cx + 80 - sway, sY - 115);
-    line(ctx, cx, hipY, cx - 48, hipY + 128);
-    line(ctx, cx, hipY, cx + 48, hipY + 128);
-  },
+  if (pose === "comemorando") {
+    const sway = Math.sin(t * 10) * 10;
+    return {
+      leftArm: [
+        [lsX, sY],
+        [lsX - 30, sY - 34],
+        [lsX - 46 + sway, sY - 96],
+      ],
+      rightArm: [
+        [rsX, sY],
+        [rsX + 30, sY - 34],
+        [rsX + 46 - sway, sY - 96],
+      ],
+      leftLeg: [
+        [llX, hipY],
+        [llX - 12, footY],
+      ],
+      rightLeg: [
+        [rlX, hipY],
+        [rlX + 12, footY],
+      ],
+    };
+  }
 
-  desespero(ctx, cx, sY, hipY, t) {
-    const shake = Math.sin(t * 22) * 3;
-    // Mãos na cabeça
-    line(ctx, cx, sY, cx - 68, sY - 40);
-    line(ctx, cx - 68, sY - 40, cx - 40 + shake, sY - 96);
-    line(ctx, cx, sY, cx + 68, sY - 40);
-    line(ctx, cx + 68, sY - 40, cx + 40 + shake, sY - 96);
-    line(ctx, cx, hipY, cx - 44, hipY + 130);
-    line(ctx, cx, hipY, cx + 44, hipY + 130);
-  },
+  if (pose === "desespero") {
+    const shake = Math.sin(t * 22) * 2.5;
+    return {
+      leftArm: [
+        [lsX, sY],
+        [lsX - 36, sY - 24],
+        [cx - 32 + shake, sY - 82],
+      ],
+      rightArm: [
+        [rsX, sY],
+        [rsX + 36, sY - 24],
+        [cx + 32 + shake, sY - 82],
+      ],
+      leftLeg: [
+        [llX, hipY],
+        [llX - 8, footY],
+      ],
+      rightLeg: [
+        [rlX, hipY],
+        [rlX + 8, footY],
+      ],
+    };
+  }
 
-  pensando(ctx, cx, sY, hipY) {
-    // Braço esquerdo na cintura, direito no queixo
-    line(ctx, cx, sY, cx - 58, sY + 45);
-    line(ctx, cx - 58, sY + 45, cx - 18, hipY - 15);
-    line(ctx, cx, sY, cx + 52, sY + 25);
-    line(ctx, cx + 52, sY + 25, cx + 18, sY - 38);
-    line(ctx, cx, hipY, cx - 38, hipY + 130);
-    line(ctx, cx, hipY, cx + 38, hipY + 130);
-  },
+  if (pose === "pensando") {
+    return {
+      leftArm: [
+        [lsX, sY],
+        [lsX - 28, sY + 46],
+        [cx - 22, hipY - 34],
+      ],
+      rightArm: [
+        [rsX, sY],
+        [rsX + 28, sY + 26],
+        [cx + 12, sY - 30],
+      ],
+      ...straightLegs,
+    };
+  }
 
-  segurando(ctx, cx, sY, hipY) {
-    // Braço esquerdo relaxado, direito erguido para segurar acessório
-    line(ctx, cx, sY, cx - 52, sY + 72);
-    line(ctx, cx, sY, cx + 48, sY + 18);
-    line(ctx, cx + 48, sY + 18, cx + 82, sY - 14);
-    line(ctx, cx, hipY, cx - 38, hipY + 130);
-    line(ctx, cx, hipY, cx + 38, hipY + 130);
-  },
-};
+  if (pose === "segurando") {
+    return {
+      leftArm: [
+        [lsX, sY],
+        [lsX - 10, sY + 56],
+        [lsX - 12, sY + 112],
+      ],
+      rightArm: [
+        [rsX, sY],
+        [rsX + 28, sY + 18],
+        [cx + 80, sY - 12],
+      ],
+      ...straightLegs,
+    };
+  }
 
-function drawEyes(ctx, cx, headY, rx = 16, ry = -8, radius = 5, t = 0) {
+  // parado (vista frontal, pose neutra em pé)
+  return {
+    leftArm: [
+      [lsX, sY],
+      [lsX - 10, sY + 56],
+      [lsX - 12, sY + 114],
+    ],
+    rightArm: [
+      [rsX, sY],
+      [rsX + 10, sY + 56],
+      [rsX + 12, sY + 114],
+    ],
+    ...straightLegs,
+  };
+}
+
+export const POSES = Object.fromEntries(
+  ["parado", "acenando", "andando", "apontando", "comemorando", "desespero", "pensando", "segurando"].map(
+    (name) => [
+      name,
+      (ctx, cx, sY, hipY, t = 0, _p = 0, opts = {}) => {
+        const strokeColor = opts.strokeColor ?? "#000";
+        const bgColor = opts.bgColor ?? "#fff";
+        const baseY = opts.baseY ?? hipY + 195;
+        drawLimbPair(ctx, getPoseJoints(name, cx, sY, hipY, t, baseY), strokeColor, bgColor);
+      },
+    ],
+  ),
+);
+
+function drawEyes(ctx, cx, headY, rx = 11, ry = -2, radius = 3.2, t = 0) {
   const blinking = (t + 0.7) % 2.9 < 0.11;
   if (blinking) {
-    ctx.lineWidth = 4;
-    line(ctx, cx - rx - radius, headY + ry, cx - rx + radius, headY + ry);
-    line(ctx, cx + rx - radius, headY + ry, cx + rx + radius, headY + ry);
+    ctx.lineWidth = 2.6;
+    line(ctx, cx - rx - radius - 1, headY + ry, cx - rx + radius + 1, headY + ry);
+    line(ctx, cx + rx - radius - 1, headY + ry, cx + rx + radius + 1, headY + ry);
     return;
   }
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = ctx.strokeStyle;
   ctx.beginPath();
   ctx.arc(cx - rx, headY + ry, radius, 0, Math.PI * 2);
   ctx.arc(cx + rx, headY + ry, radius, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function drawTalkMouth(ctx, cx, headY, mouth, yOffset = 18, maxRx = 12, maxRy = 10) {
-  const rx = 6 + (maxRx - 6) * mouth;
-  const ry = 2 + (maxRy - 2) * mouth;
-  ctx.fillStyle = "#000";
+function drawTalkMouth(ctx, cx, headY, mouth, yOffset = 14, maxRx = 8, maxRy = 6.5) {
+  const rx = 4 + (maxRx - 4) * mouth;
+  const ry = 1.6 + (maxRy - 1.6) * mouth;
+  ctx.fillStyle = ctx.strokeStyle;
   ctx.beginPath();
   ctx.ellipse(cx, headY + yOffset, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -109,86 +284,102 @@ function drawTalkMouth(ctx, cx, headY, mouth, yOffset = 18, maxRx = 12, maxRy = 
 
 export const EXPRESSOES = {
   neutro(ctx, cx, headY, t, mouth = 0) {
-    drawEyes(ctx, cx, headY, 16, -8, 5, t);
-    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 18, 12, 9);
-    ctx.lineWidth = 4;
-    line(ctx, cx - 14, headY + 18, cx + 14, headY + 18);
+    drawEyes(ctx, cx, headY, 11, -2, 3.2, t);
+    ctx.lineWidth = 2.6;
+    // Sobrancelhas leves e expressivas
+    ctx.beginPath();
+    ctx.moveTo(cx - 17, headY - 12);
+    ctx.quadraticCurveTo(cx - 11, headY - 15, cx - 5, headY - 12);
+    ctx.moveTo(cx + 5, headY - 12);
+    ctx.quadraticCurveTo(cx + 11, headY - 15, cx + 17, headY - 12);
+    ctx.stroke();
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 14, 8, 6);
+    line(ctx, cx - 7, headY + 14, cx + 7, headY + 14);
   },
 
   feliz(ctx, cx, headY, t, mouth = 0) {
-    drawEyes(ctx, cx, headY, 16, -8, 5, t);
-    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 18, 14, 10);
-    ctx.lineWidth = 4;
+    drawEyes(ctx, cx, headY, 11, -2, 3.2, t);
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.arc(cx, headY + 10, 17, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.moveTo(cx - 17, headY - 13);
+    ctx.quadraticCurveTo(cx - 11, headY - 17, cx - 5, headY - 13);
+    ctx.moveTo(cx + 5, headY - 13);
+    ctx.quadraticCurveTo(cx + 11, headY - 17, cx + 17, headY - 13);
+    ctx.stroke();
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 14, 9.5, 7);
+    ctx.beginPath();
+    ctx.arc(cx, headY + 9, 9.5, 0.18 * Math.PI, 0.82 * Math.PI);
     ctx.stroke();
   },
 
   euforico(ctx, cx, headY, t, mouth = 0) {
+    ctx.lineWidth = 2.8;
     // Olhos em arco feliz
-    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(cx - 16, headY - 4, 8, Math.PI, 0);
+    ctx.arc(cx - 11, headY + 1, 5.5, Math.PI, 0);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx + 16, headY - 4, 8, Math.PI, 0);
+    ctx.arc(cx + 11, headY + 1, 5.5, Math.PI, 0);
     ctx.stroke();
-    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, Math.max(0.5, mouth), 18, 17, 13);
+    // Sobrancelhas erguidas
+    ctx.beginPath();
+    ctx.moveTo(cx - 17, headY - 15);
+    ctx.quadraticCurveTo(cx - 11, headY - 20, cx - 5, headY - 15);
+    ctx.moveTo(cx + 5, headY - 15);
+    ctx.quadraticCurveTo(cx + 11, headY - 20, cx + 17, headY - 15);
+    ctx.stroke();
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, Math.max(0.5, mouth), 13, 11, 8.5);
     // Sorriso aberto
-    ctx.fillStyle = "#000";
+    ctx.fillStyle = ctx.strokeStyle;
     ctx.beginPath();
-    ctx.arc(cx, headY + 10, 19, 0, Math.PI);
+    ctx.arc(cx, headY + 9, 11, 0, Math.PI);
     ctx.closePath();
     ctx.fill();
   },
 
   confiante(ctx, cx, headY, t, mouth = 0) {
-    drawEyes(ctx, cx, headY, 16, -8, 4.5, t);
-    ctx.lineWidth = 4;
-    // Sobrancelhas leves
-    line(ctx, cx - 24, headY - 20, cx - 8, headY - 17);
-    line(ctx, cx + 8, headY - 17, cx + 24, headY - 20);
-    if (mouth > 0.14) return drawTalkMouth(ctx, cx + 2, headY, mouth, 18, 12, 9);
-    // Meio sorriso
+    drawEyes(ctx, cx, headY, 11, -2, 3, t);
+    ctx.lineWidth = 2.6;
+    line(ctx, cx - 17, headY - 13, cx - 5, headY - 11);
+    line(ctx, cx + 5, headY - 11, cx + 17, headY - 15);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx + 1, headY, mouth, 14, 8, 6);
     ctx.beginPath();
-    ctx.arc(cx + 2, headY + 9, 15, 0.15 * Math.PI, 0.7 * Math.PI);
+    ctx.arc(cx + 1.5, headY + 8, 9, 0.15 * Math.PI, 0.72 * Math.PI);
     ctx.stroke();
   },
 
   triste(ctx, cx, headY, t, mouth = 0) {
-    drawEyes(ctx, cx, headY, 16, -8, 5, t);
-    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 21, 11, 8);
-    ctx.lineWidth = 4;
+    drawEyes(ctx, cx, headY, 11, -2, 3.2, t);
+    ctx.lineWidth = 2.6;
+    line(ctx, cx - 17, headY - 10, cx - 5, headY - 14);
+    line(ctx, cx + 5, headY - 14, cx + 17, headY - 10);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 16, 7.5, 5.5);
     ctx.beginPath();
-    ctx.arc(cx, headY + 30, 15, 1.2 * Math.PI, 1.8 * Math.PI);
+    ctx.arc(cx, headY + 21, 9, 1.2 * Math.PI, 1.8 * Math.PI);
     ctx.stroke();
   },
 
   preocupado(ctx, cx, headY, t, mouth = 0) {
-    drawEyes(ctx, cx, headY, 16, -8, 5, t);
-    ctx.lineWidth = 4;
-    // Sobrancelhas inclinadas
-    line(ctx, cx - 25, headY - 16, cx - 8, headY - 23);
-    line(ctx, cx + 8, headY - 23, cx + 25, headY - 16);
-    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 20, 11, 8);
-    // Boca ondulada
+    drawEyes(ctx, cx, headY, 11, -2, 3.2, t);
+    ctx.lineWidth = 2.6;
+    line(ctx, cx - 18, headY - 10, cx - 5, headY - 16);
+    line(ctx, cx + 5, headY - 16, cx + 18, headY - 10);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 15, 7.5, 5.5);
     ctx.beginPath();
-    ctx.moveTo(cx - 16, headY + 20);
-    ctx.quadraticCurveTo(cx - 6, headY + 13, cx, headY + 20);
-    ctx.quadraticCurveTo(cx + 6, headY + 27, cx + 16, headY + 20);
+    ctx.moveTo(cx - 10, headY + 15);
+    ctx.quadraticCurveTo(cx - 3.5, headY + 10.5, cx, headY + 15);
+    ctx.quadraticCurveTo(cx + 3.5, headY + 19.5, cx + 10, headY + 15);
     ctx.stroke();
   },
 
   surpreso(ctx, cx, headY, t, mouth = 0) {
-    drawEyes(ctx, cx, headY, 16, -10, 6, t);
-    ctx.lineWidth = 4;
-    // Sobrancelhas altas
-    line(ctx, cx - 24, headY - 26, cx - 8, headY - 29);
-    line(ctx, cx + 8, headY - 29, cx + 24, headY - 26);
-    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 19, 11, 13);
-    // Boca em "O"
+    drawEyes(ctx, cx, headY, 11, -3, 3.8, t);
+    ctx.lineWidth = 2.6;
+    line(ctx, cx - 17, headY - 16, cx - 5, headY - 19);
+    line(ctx, cx + 5, headY - 19, cx + 17, headY - 16);
+    if (mouth > 0.14) return drawTalkMouth(ctx, cx, headY, mouth, 14, 7, 8.5);
     ctx.beginPath();
-    ctx.ellipse(cx, headY + 19, 10, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, headY + 14, 6, 8, 0, 0, Math.PI * 2);
     ctx.stroke();
   },
 };
@@ -222,27 +413,27 @@ export const ACESSORIOS = {
   oculos_escuros(ctx, { cx, headY }) {
     ctx.fillStyle = "#0f172a";
     ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 4;
-    ctx.fillRect(cx - 32, headY - 18, 26, 18);
-    ctx.fillRect(cx + 6, headY - 18, 26, 18);
-    line(ctx, cx - 6, headY - 10, cx + 6, headY - 10);
-    line(ctx, cx - 44, headY - 12, cx - 32, headY - 12);
-    line(ctx, cx + 32, headY - 12, cx + 44, headY - 12);
+    ctx.lineWidth = 3;
+    ctx.fillRect(cx - 24, headY - 9, 20, 13);
+    ctx.fillRect(cx + 4, headY - 9, 20, 13);
+    line(ctx, cx - 4, headY - 3, cx + 4, headY - 3);
+    line(ctx, cx - 34, headY - 4, cx - 24, headY - 4);
+    line(ctx, cx + 24, headY - 4, cx + 34, headY - 4);
   },
 
   coroa(ctx, { cx, headY }) {
-    const y = headY - 44;
+    const y = headY - 38;
     ctx.fillStyle = "#facc15";
     ctx.strokeStyle = "#b45309";
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(cx - 32, y);
-    ctx.lineTo(cx - 36, y - 36);
-    ctx.lineTo(cx - 14, y - 16);
-    ctx.lineTo(cx, y - 42);
-    ctx.lineTo(cx + 14, y - 16);
-    ctx.lineTo(cx + 36, y - 36);
-    ctx.lineTo(cx + 32, y);
+    ctx.moveTo(cx - 24, y);
+    ctx.lineTo(cx - 27, y - 28);
+    ctx.lineTo(cx - 10, y - 12);
+    ctx.lineTo(cx, y - 32);
+    ctx.lineTo(cx + 10, y - 12);
+    ctx.lineTo(cx + 27, y - 28);
+    ctx.lineTo(cx + 24, y);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
@@ -280,23 +471,23 @@ export const ACESSORIOS = {
   },
 
   suor(ctx, { cx, headY, t }) {
-    const dy = (t * 28) % 18;
-    const x = cx + 44;
-    const y = headY - 22 + dy;
+    const dy = (t * 28) % 16;
+    const x = cx + 36;
+    const y = headY - 14 + dy;
     ctx.fillStyle = "#38bdf8";
     ctx.beginPath();
-    ctx.moveTo(x, y - 14);
-    ctx.quadraticCurveTo(x + 11, y + 2, x, y + 8);
-    ctx.quadraticCurveTo(x - 11, y + 2, x, y - 14);
+    ctx.moveTo(x, y - 12);
+    ctx.quadraticCurveTo(x + 9, y + 2, x, y + 7);
+    ctx.quadraticCurveTo(x - 9, y + 2, x, y - 12);
     ctx.fill();
   },
 
   interrogacao(ctx, { cx, headY, t }) {
     const floatY = Math.sin(t * 5) * 6;
     ctx.fillStyle = "#2563eb";
-    ctx.font = `bold 62px ${FONT_FAMILY}`;
+    ctx.font = `bold 54px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
-    ctx.fillText("?", cx + 52, headY - 46 + floatY);
+    ctx.fillText("?", cx + 44, headY - 38 + floatY);
   },
 };
 
@@ -306,14 +497,26 @@ export const TEMAS = {
   queda: { fundo: "#fef2f2", acento: "#dc2626" },
   alerta: { fundo: "#fffbeb", acento: "#d97706" },
   luxo: { fundo: "#f6f5fb", acento: "#7c3aed" },
+  dark: { fundo: "#0b1020", acento: "#facc15", dark: true },
 };
 
-export function drawBackground(ctx, width, height, { fundo = "#faf8f5" } = {}) {
+function isDarkColor(hex) {
+  if (typeof hex !== "string" || !hex.startsWith("#")) return false;
+  const raw = hex.slice(1);
+  const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+  if (full.length !== 6) return false;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 110;
+}
+
+export function drawBackground(ctx, width, height, { fundo = "#faf8f5", dark = isDarkColor(fundo) } = {}) {
   ctx.fillStyle = fundo;
   ctx.fillRect(0, 0, width, height);
 
   // Grade sutil estilo caderno/editorial
-  ctx.strokeStyle = "rgba(148, 136, 118, 0.12)";
+  ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.1)" : "rgba(148, 136, 118, 0.12)";
   ctx.lineWidth = 1;
   const step = 48;
   ctx.beginPath();
@@ -336,8 +539,8 @@ export function drawBackground(ctx, width, height, { fundo = "#faf8f5" } = {}) {
     height * 0.5,
     height * 0.65,
   );
-  grad.addColorStop(0, "rgba(250, 248, 245, 0)");
-  grad.addColorStop(1, "rgba(15, 23, 42, 0.14)");
+  grad.addColorStop(0, dark ? "rgba(11, 16, 32, 0)" : "rgba(250, 248, 245, 0)");
+  grad.addColorStop(1, dark ? "rgba(0, 0, 0, 0.48)" : "rgba(15, 23, 42, 0.14)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 }
@@ -361,7 +564,155 @@ export function getSafeCenterX(width) {
   return (SAFE_AREA.left + (width - SAFE_AREA.right)) / 2;
 }
 
-export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 805, scale = 0.92, mouth = 0 }) {
+function drawEmotionLines(ctx, cx, headY, { expressao, pose, t, acento, strokeColor }) {
+  const isHappy = expressao === "euforico" || pose === "comemorando";
+  const isStress = pose === "desespero" || expressao === "preocupado" || expressao === "triste";
+  const isShock = expressao === "surpreso";
+  if (!isHappy && !isStress && !isShock) return;
+
+  ctx.save();
+  ctx.lineCap = "round";
+
+  if (isHappy) {
+    // Partículas/raios de celebração ao redor da cabeça
+    ctx.strokeStyle = acento;
+    ctx.fillStyle = "#facc15";
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 6; i++) {
+      const ang = -Math.PI * 0.85 + (i / 5) * Math.PI * 0.7;
+      const r1 = 62 + Math.sin(t * 10 + i) * 5;
+      const r2 = r1 + 16;
+      line(ctx, cx + Math.cos(ang) * r1, headY + Math.sin(ang) * r1, cx + Math.cos(ang) * r2, headY + Math.sin(ang) * r2);
+    }
+    for (let i = 0; i < 4; i++) {
+      const ang = -Math.PI * 0.8 + i * 0.55 + Math.sin(t * 3) * 0.08;
+      const dist = 84 + ((t * 45 + i * 19) % 28);
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(ang) * dist, headY + Math.sin(ang) * dist, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (isStress) {
+    // Linhas de estresse/tremor em cima da cabeça
+    const jitter = Math.sin(t * 28) * 3;
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 4;
+    for (const dx of [-34, 0, 34]) {
+      const topY = headY - 76 - Math.abs(dx) * 0.15;
+      ctx.beginPath();
+      ctx.moveTo(cx + dx + jitter, topY);
+      ctx.lineTo(cx + dx - jitter, topY + 12);
+      ctx.lineTo(cx + dx + jitter, topY + 22);
+      ctx.stroke();
+    }
+  } else if (isShock) {
+    // Raios curtos de surpresa
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 4;
+    for (const ang of [-Math.PI * 0.78, -Math.PI * 0.5, -Math.PI * 0.22]) {
+      const r1 = 60 + Math.sin(t * 16) * 3;
+      line(ctx, cx + Math.cos(ang) * r1, headY + Math.sin(ang) * r1, cx + Math.cos(ang) * (r1 + 15), headY + Math.sin(ang) * (r1 + 15));
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawTorsoAndShorts(ctx, cx, neckY, waistY, hipY, strokeColor, bgColor) {
+  ctx.lineWidth = OUTLINE_W;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.strokeStyle = strokeColor;
+  ctx.fillStyle = bgColor;
+
+  // Short simples apenas contornado (sem preenchimento de cor)
+  const shortsTop = waistY;
+  const shortsBot = hipY + 14;
+  ctx.beginPath();
+  ctx.moveTo(cx - 21, shortsTop);
+  ctx.lineTo(cx + 21, shortsTop);
+  ctx.lineTo(cx + 24, shortsBot);
+  ctx.lineTo(cx + 5, shortsBot);
+  ctx.lineTo(cx, hipY - 12);
+  ctx.lineTo(cx - 5, shortsBot);
+  ctx.lineTo(cx - 24, shortsBot);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Linha fina de cinto na cintura
+  ctx.lineWidth = 2.4;
+  line(ctx, cx - 21.5, shortsTop + 6, cx + 21.5, shortsTop + 6);
+
+  // Camiseta de manga curta lisa apenas contornada
+  const shY = neckY + 12;
+  ctx.lineWidth = OUTLINE_W;
+  ctx.beginPath();
+  ctx.moveTo(cx - 12, shY - 2);
+  ctx.lineTo(cx - 28, shY + 2);
+  ctx.lineTo(cx - 35, shY + 24);
+  ctx.lineTo(cx - 22, shY + 28);
+  ctx.lineTo(cx - 20, waistY);
+  ctx.lineTo(cx + 20, waistY);
+  ctx.lineTo(cx + 22, shY + 28);
+  ctx.lineTo(cx + 35, shY + 24);
+  ctx.lineTo(cx + 28, shY + 2);
+  ctx.lineTo(cx + 12, shY - 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Gola pequena redonda
+  ctx.beginPath();
+  ctx.arc(cx, shY - 2, 11, 0.08 * Math.PI, 0.92 * Math.PI);
+  ctx.stroke();
+}
+
+function drawHeadWithHair(ctx, cx, headY, strokeColor, bgColor) {
+  ctx.lineWidth = OUTLINE_W;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = strokeColor;
+  ctx.fillStyle = bgColor;
+
+  // Orelhas pequenas e redondas
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.arc(cx + dir * 32, headY + 2, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  // Cabeça simples (oval leve, limpa)
+  ctx.beginPath();
+  ctx.ellipse(cx, headY, 32, 35, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Franja curta e bagunçada com poucas linhas curvas e limpas
+  ctx.beginPath();
+  ctx.moveTo(cx - 28, headY - 19);
+  ctx.quadraticCurveTo(cx - 30, headY - 42, cx - 8, headY - 42);
+  ctx.quadraticCurveTo(cx + 2, headY - 49, cx + 10, headY - 41);
+  ctx.quadraticCurveTo(cx + 30, headY - 40, cx + 28, headY - 19);
+  ctx.quadraticCurveTo(cx + 18, headY - 26, cx + 11, headY - 19);
+  ctx.quadraticCurveTo(cx + 3, headY - 28, cx - 4, headY - 19);
+  ctx.quadraticCurveTo(cx - 12, headY - 28, cx - 19, headY - 20);
+  ctx.quadraticCurveTo(cx - 24, headY - 25, cx - 28, headY - 19);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Dois traços limpos no topo para leve movimento na franja
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(cx - 12, headY - 37);
+  ctx.quadraticCurveTo(cx - 8, headY - 29, cx - 4, headY - 24);
+  ctx.moveTo(cx + 6, headY - 36);
+  ctx.quadraticCurveTo(cx + 10, headY - 29, cx + 13, headY - 24);
+  ctx.stroke();
+}
+
+export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acessorio, t = 0, p = 0, x = 360, baseY = 805, scale = 0.92, mouth = 0, acento = "#2563eb", dark = false }) {
   const walkX = pose === "andando" ? x - 110 + p * 220 : x;
   const shakeX = pose === "desespero" ? Math.sin(t * 28) * 3 : 0;
   const bob =
@@ -370,7 +721,7 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
       : pose === "comemorando"
         ? -Math.abs(Math.sin(t * 8)) * 18
         : 0;
-  const breath = Math.sin(t * 2.8) * 2.5;
+  const breath = Math.sin(t * 2.8) * 2;
 
   // Ease-out suave (leve overshoot) na entrada de cada cena
   const enterT = Math.min(1, t / 0.18);
@@ -380,44 +731,41 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
   const enterScale = (0.92 + 0.08 * easeOut) * scale;
 
   const cx = walkX + shakeX;
-  const hipY = baseY - 130 + bob;
-  const neckY = hipY - 135 + breath;
-  const headY = neckY - 48;
-  const sY = neckY + 25;
-
-  // Sombra suave no chão
-  const shadowScale = Math.max(0.75, 1 + bob / 90) * scale;
-  ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
-  ctx.beginPath();
-  ctx.ellipse(cx, baseY + 4, 58 * shadowScale, 11 * shadowScale, 0, 0, Math.PI * 2);
-  ctx.fill();
+  const hipY = baseY - 195 + bob;
+  const waistY = hipY - 34;
+  const neckY = waistY - 94 + breath;
+  const headY = neckY - 35;
+  const sY = neckY + 26;
+  const strokeColor = dark ? "#f8fafc" : "#000";
+  const bgColor = dark ? "#0b1020" : "#fff";
 
   ctx.save();
   ctx.translate(cx, baseY);
   ctx.scale(enterScale, enterScale);
   ctx.translate(-cx, -baseY);
 
-  ctx.strokeStyle = "#000";
-  ctx.lineWidth = 14;
+  // Membros (braços em tubo com mãos luva pretas; pernas muito longas, retas e estreitas com pés ovais pretos)
+  const drawPose = POSES[pose] ?? POSES.parado;
+  drawPose(ctx, cx, sY, hipY, t, p, { strokeColor, bgColor, baseY });
+
+  // Pescoço fino
+  drawTubeLimb(ctx, [[cx, neckY + 12], [cx, headY + 28]], strokeColor, bgColor);
+
+  // Camiseta de manga curta lisa com gola e short simples com cinto fino (apenas contornados)
+  drawTorsoAndShorts(ctx, cx, neckY, waistY, hipY, strokeColor, bgColor);
+
+  // Cabeça simples com orelhas pequenas e franja curta bagunçada
+  drawHeadWithHair(ctx, cx, headY, strokeColor, bgColor);
+
+  // Expressão facial (sempre traço escuro dentro da cabeça clara)
+  ctx.strokeStyle = dark ? strokeColor : "#000";
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-
-  // Corpo e membros
-  line(ctx, cx, neckY, cx, hipY);
-  const drawPose = POSES[pose] ?? POSES.parado;
-  drawPose(ctx, cx, sY, hipY, t, p);
-
-  // Cabeça com preenchimento branco para destacar expressão
-  ctx.fillStyle = "#fff";
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.arc(cx, headY, 48, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Expressão facial
   const drawFace = EXPRESSOES[expressao] ?? EXPRESSOES.neutro;
   drawFace(ctx, cx, headY, t, mouth);
+
+  // Linhas/partículas de emoção
+  drawEmotionLines(ctx, cx, headY, { expressao, pose, t, acento, strokeColor });
 
   // Acessório opcional (cabeça, rosto ou mão)
   const drawAcc = acessorio && ACESSORIOS[acessorio];
@@ -485,8 +833,8 @@ function drawPolylineProgress(ctx, points, progress, color, lineWidth = 8) {
   ctx.fill();
 }
 
-export function drawGround(ctx, width, y = 809) {
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
+export function drawGround(ctx, width, y = 809, { dark = false } = {}) {
+  ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.35)" : "rgba(148, 163, 184, 0.65)";
   ctx.lineWidth = 4;
   ctx.lineCap = "round";
   line(ctx, SAFE_AREA.left, y, width - SAFE_AREA.right, y);
@@ -841,6 +1189,69 @@ export const CENARIOS = {
     ctx.font = `bold 46px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
     ctx.fillText("ERRO -2x", width / 2 + shake, 415);
+  },
+
+  bolsa_fechada(ctx, t, p, width) {
+    // Fachada apagada de prédio da bolsa com porta de aço fechada
+    ctx.fillStyle = "#cbd5e1";
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(100, 175);
+    ctx.lineTo(width / 2, 75);
+    ctx.lineTo(620, 175);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(120, 175, 480, 225);
+    ctx.strokeRect(120, 175, 480, 225);
+
+    // Letreiro apagado
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(160, 193, 400, 56);
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(160, 193, 400, 56);
+    ctx.fillStyle = "#64748b";
+    ctx.font = `bold 32px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("BOLSA  $  ---", width / 2, 233);
+
+    // Colunas
+    for (const cx of [145, 225, 461, 541]) {
+      ctx.fillStyle = "#cbd5e1";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 4;
+      ctx.fillRect(cx, 260, 34, 140);
+      ctx.strokeRect(cx, 260, 34, 140);
+    }
+
+    // Porta de aço fechada
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(280, 265, 160, 135);
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 3;
+    for (let ry = 285; ry < 400; ry += 19) {
+      line(ctx, 280, ry, 440, ry);
+    }
+
+    // Faixa diagonal "FECHADA" acima da cabeça do stickman
+    const tilt = -0.09 + Math.sin(t * 2.5) * 0.015;
+    ctx.save();
+    ctx.translate(width / 2, 315);
+    ctx.rotate(tilt);
+    ctx.fillStyle = "#dc2626";
+    ctx.strokeStyle = "#7f1d1d";
+    ctx.lineWidth = 4;
+    ctx.fillRect(-130, -26, 260, 52);
+    ctx.strokeRect(-130, -26, 260, 52);
+    ctx.fillStyle = "#fff";
+    ctx.font = `bold 34px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("FECHADA", 0, 12);
+    ctx.restore();
   },
 };
 

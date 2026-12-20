@@ -17,9 +17,14 @@ Diagnóstico baseado em `video/lib.mjs`, `video/render.mjs`, `gerar.sh` e `rotei
 - [x] **3. Alternar enquadramento (plano aberto vs médio vs close) e transições (`corte` / `slide` / `fade` / `zoom`)** (`video/render.mjs`)
   - Suporte a `plano` (`"aberto"`, `"medio"`, `"close"`) com foco de câmera na cabeça no close dramático e seleção automática quando omitido.
   - Suporte a `transicao` (`"fade"`, `"corte"`, `"slide"`, `"zoom"`) com seleção automática por energia da cena.
-- [ ] **4. Tema *dark* opcional + partículas/linhas de emoção no stickman** (`video/lib.mjs`)
-- [ ] **5. SFX básicos (whoosh, pop, erro, ding) na etapa de mixagem** (`gerar.sh` + `audio/sfx/`)
-- [ ] **6. Detalhe fixo de marca no stickman + loop visual final→início** (`video/lib.mjs` + `roteiro.json`)
+- [x] **4. Tema *dark* opcional + partículas/linhas de emoção no stickman** (`video/lib.mjs`)
+  - Tema `dark` (`#0b1020`, acento `#facc15`) em `TEMAS`, com detecção de fundo escuro em `drawBackground`, traço claro no stickman/chão quando `dark: true` e expressão sempre escura dentro da cabeça branca.
+  - Linhas/partículas de emoção em `drawStickman` (raios de celebração, estresse e surpresa).
+- [x] **5. SFX básicos (whoosh, pop, erro, ding) na etapa de mixagem** (`gerar.sh` + `audio/sfx/`)
+  - Mixagem automática via `ffmpeg` (`adelay` + `amix`) usando os `.wav` existentes em `audio/sfx/` (`impact`, `glitch`, `coin`, `ding`, `pop`, `whoosh`) alinhados ao início de cada cena.
+- [x] **6. Detalhe fixo de marca no stickman + loop visual final→início** (`video/lib.mjs` + `video/render.mjs`)
+  - Gravata minimalista na cor de `acento` em `drawStickman`.
+  - Cross-fade suave dos últimos 6 frames da última cena para o frame 0 (`firstCanvas`).
 
 ---
 

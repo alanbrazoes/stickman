@@ -26,6 +26,7 @@ const WIDTH = 720;
 const HEIGHT = 1280;
 const FPS = 30;
 const TRANSITION_FRAMES = 5;
+const LOOP_FRAMES = 6;
 const SAFE_CENTER_X = getSafeCenterX(WIDTH);
 const STICKMAN_BASE_Y = 805;
 const ROTEIRO = "../roteiro.json";
@@ -133,6 +134,8 @@ const canvas = createCanvas(WIDTH, HEIGHT);
 const ctx = canvas.getContext("2d");
 const prevCanvas = createCanvas(WIDTH, HEIGHT);
 const prevCtx = prevCanvas.getContext("2d");
+const firstCanvas = createCanvas(WIDTH, HEIGHT);
+const firstCtx = firstCanvas.getContext("2d");
 
 const ff = spawn(
   "ffmpeg",
@@ -167,6 +170,7 @@ for (let idx = 0; idx < cenas.length; idx++) {
   const tema = TEMAS[cena.tema] ?? TEMAS.neutro;
   const fundo = cena.fundo ?? tema.fundo;
   const acento = cena.acento ?? tema.acento;
+  const isDark = Boolean(tema.dark);
   const hasShake =
     cena.shake ?? (cena.pose === "desespero" || cena.cenario === "erro_sistema" || cena.cenario === "bolsa_queda");
   const planoKey = escolherPlano(cena, idx);
@@ -193,7 +197,7 @@ for (let idx = 0; idx < cenas.length; idx++) {
     ctx.translate(-SAFE_CENTER_X, -plano.focusY);
 
     // Camada 0: fundo global (full-bleed)
-    drawBackground(ctx, WIDTH, HEIGHT, { fundo, acento });
+    drawBackground(ctx, WIDTH, HEIGHT, { fundo, acento, dark: isDark });
 
     // Camada 1: cenário de fundo atrás do stickman, enquadrado na safe area
     if (drawCenario) {
@@ -207,7 +211,7 @@ for (let idx = 0; idx < cenas.length; idx++) {
     }
 
     // Camada 2: chão alinhado aos pés do personagem dentro da safe area
-    drawGround(ctx, WIDTH, STICKMAN_BASE_Y + 4);
+    drawGround(ctx, WIDTH, STICKMAN_BASE_Y + 4, { dark: isDark });
 
     // Camada 3: personagem em primeiro plano
     drawStickman(ctx, {
@@ -220,6 +224,8 @@ for (let idx = 0; idx < cenas.length; idx++) {
       baseY: STICKMAN_BASE_Y,
       scale: 0.92,
       mouth,
+      acento,
+      dark: isDark,
     });
     ctx.restore();
 
@@ -253,6 +259,19 @@ for (let idx = 0; idx < cenas.length; idx++) {
         ctx.globalAlpha = 1 - tp;
         ctx.drawImage(prevCanvas, 0, 0);
       }
+      ctx.restore();
+    }
+
+    if (idx === 0 && i === 0) {
+      firstCtx.drawImage(canvas, 0, 0);
+    }
+
+    // Loop visual suave: nos últimos frames da última cena, faz cross-fade para o frame 0
+    if (cenas.length > 1 && idx === cenas.length - 1 && i >= total - LOOP_FRAMES) {
+      const lp = (i - (total - LOOP_FRAMES) + 1) / LOOP_FRAMES;
+      ctx.save();
+      ctx.globalAlpha = Math.pow(lp, 1.5);
+      ctx.drawImage(firstCanvas, 0, 0);
       ctx.restore();
     }
 

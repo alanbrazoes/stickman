@@ -44,13 +44,13 @@ Gere um array JSON onde cada cena segue:
 - `pose` (obrigatório): `parado`, `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`, `segurando`.
 - `expressao` (opcional): `neutro`, `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`.
 - `acessorio` (opcional): chave em `ACESSORIOS` de `video/lib.mjs` (`cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`). Acessórios de mão (`cafe`, `sacola`, `dinheiro`) combinam com a pose `segurando`.
-- `cenario` (opcional): chave em `CENARIOS` de `video/lib.mjs` (ex.: `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`). Os roteiros podem ser de qualquer tema; prefira reutilizar elementos existentes ou propor novos quando a cena pedir.
+- `cenario` (opcional): chave em `CENARIOS` de `video/lib.mjs` (ex.: `intro`, `bolsa_alta`, `bolsa_queda`, `bolsa_fechada`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`). Os roteiros podem ser de qualquer tema; prefira reutilizar elementos existentes ou crie novos diretamente em `video/lib.mjs` sem pedir permissão quando a cena pedir.
 - `x` (opcional): posição horizontal do stickman (padrão `360` em 9:16).
 - `segundos` (opcional): fallback de duração caso não exista áudio gerado. Não use `4s` como padrão fixo — prefira cenas curtas (`2–3s`, proporcionais à frase em ~2,5 palavras/s).
 
 ## Como entregar
 
 1. Apresente primeiro uma tabela curta do roteiro (`Tempo | Visual | Ação | Texto/Narração | Som`) para revisão rápida quando o usuário estiver apenas planejando.
-2. Quando o usuário pedir para gerar/aplicar, escreva o array final em `roteiro.json`. Se alguma cena precisar de nova `pose`, `expressao` ou `cenario`, implemente-a de forma reutilizável em `video/lib.mjs` (sem remover elementos existentes) e atualize a lista em `AGENTS.md` e `README.md`.
+2. Quando o usuário pedir para gerar/aplicar, escreva o array final em `roteiro.json`. Se alguma cena precisar de novo cenário, elemento/acessório, `pose`, `expressao`, tema etc. que ainda não exista, crie-o diretamente de forma reutilizável em `video/lib.mjs` **sem pedir permissão** (sem remover elementos existentes) e atualize a lista em `AGENTS.md` e `README.md`.
 3. Valide que `roteiro.json` é JSON válido e some cerca de `30–45s` de fala (~2,5 palavras/s em `pt-br`).
 4. Lembre o usuário que, para renderizar o vídeo final, basta rodar `./gerar.sh`.

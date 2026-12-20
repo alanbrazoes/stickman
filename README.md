@@ -39,6 +39,7 @@ A única dependência Node é `@napi-rs/canvas`.
 
 ```bash
 ./gerar.sh
+# ou via Makefile: make all | make audio | make video | make check | make status | make clean
 ```
 
 Também é possível rodar as etapas separadamente:
@@ -49,13 +50,13 @@ Também é possível rodar as etapas separadamente:
 
 ## Biblioteca (`video/lib.mjs`)
 
-Elementos reutilizáveis multi-tema entre cenas. Sempre que um vídeo precisar de uma nova pose, expressão ou cenário, ela deve ser adicionada em `video/lib.mjs` (sem remover os itens anteriores) para ficar salva na biblioteca:
+Elementos reutilizáveis multi-tema entre cenas. Sempre que um vídeo precisar de novo cenário, elemento/acessório, pose, expressão ou tema que ainda não exista, ele deve ser criado diretamente em `video/lib.mjs` **sem pedir permissão** (sem remover os itens anteriores) para ficar salvo na biblioteca:
 
 - **Poses:** `parado` (fallback), `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`, `segurando`
 - **Expressões:** `neutro` (fallback), `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`
 - **Acessórios:** `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`
-- **Cenários:** `intro`, `bolsa_alta`, `bolsa_queda`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`
-- **Temas:** `neutro`, `alta`, `queda`, `alerta`, `luxo` (ou `fundo`/`acento` hexadecimais por cena)
+- **Cenários:** `intro`, `bolsa_alta`, `bolsa_queda`, `bolsa_fechada`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`
+- **Temas:** `neutro`, `alta`, `queda`, `alerta`, `luxo`, `dark` (ou `fundo`/`acento` hexadecimais por cena)
 
 ## Documentação
 
