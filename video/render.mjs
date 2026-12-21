@@ -258,7 +258,7 @@ for (let idx = 0; idx < cenas.length; idx++) {
     ctx.scale(zoom, zoom);
     ctx.translate(-SAFE_CENTER_X, -plano.focusY);
 
-    // Camada 2: chão alinhado aos pés do personagem dentro da safe area
+    // Camada 2: chão full-bleed alinhado aos pés do personagem
     drawGround(ctx, WIDTH, STICKMAN_BASE_Y + 4, { dark: isDark, acento });
 
     // Camada 3: personagem(ns) em primeiro plano (suporta 2+ via cena.personagens)

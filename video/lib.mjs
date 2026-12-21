@@ -1013,19 +1013,10 @@ function drawPolylineProgress(ctx, points, progress, color, lineWidth = 8, fillB
 }
 
 export function drawGround(ctx, width, y = 809, { dark = true, acento = BRAND.cyan } = {}) {
-  const lx = SAFE_AREA.left;
-  const rx = width - SAFE_AREA.right;
   ctx.strokeStyle = dark ? hexToRgba(acento, 0.45) : "rgba(148, 163, 184, 0.65)";
   ctx.lineWidth = 3.5;
   ctx.lineCap = "round";
-  line(ctx, lx, y, rx, y);
-
-  if (dark) {
-    // Ticks técnicos nas extremidades do chão
-    ctx.lineWidth = 2;
-    line(ctx, lx, y - 6, lx, y + 6);
-    line(ctx, rx, y - 6, rx, y + 6);
-  }
+  line(ctx, -200, y, width + 200, y);
 }
 
 function easeOutCubic(x) {
