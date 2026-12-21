@@ -21,14 +21,14 @@ Gerar `video.mp4` na raiz (com narração sincronizada a partir de `audio/*.wav`
 
 - Ambiente alvo: Termux/proot, aarch64 — sem Docker e sem GUI.
 - Menor código possível;
-- Pipeline multi-tema: não limite roteiros nem cenários a mercado financeiro.
+- **Tema e ângulo dos roteiros:** o projeto é focado em **renda extra**, e **todo roteiro deve ser guiado por uma tese contraintuitiva** (quebra de crença comum logo no gancho, prova/escalada e virada lógica).
 - **Biblioteca persistente (`video/lib.mjs`):** sempre que um roteiro ou vídeo precisar de novo cenário, elemento/acessório, pose, expressão, tema etc. que ainda não exista, crie-o diretamente de forma reutilizável em `video/lib.mjs` **sem pedir permissão** (sem hardcodar em `video/render.mjs` e sem apagar elementos existentes) para que fique salvo para os próximos vídeos.
 - Poses suportadas: `parado`, `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`, `segurando`.
-- Skill de roteiros: `.agents/skills/gerar-roteiro/SKILL.md` (formato vertical 9:16, 30–45s).
+- Skill de roteiros: `.agents/skills/gerar-roteiro/SKILL.md` (renda extra contraintuitiva, formato vertical 9:16, 30–45s).
 - Skill de áudio: `.agents/skills/gerar-audio/SKILL.md` (TTS Kokoro em lote e avulso, cache, envelopes e trilha).
 - Expressões suportadas: `neutro`, `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`.
-- Acessórios suportados: `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`.
-- Cenários suportados: `intro`, `bolsa_alta`, `bolsa_queda`, `bolsa_fechada`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`.
+- Acessórios suportados: `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`, `celular`, `notebook`, `caixa_entrega`.
+- Cenários suportados: `intro`, `bolsa_alta`, `bolsa_queda`, `bolsa_fechada`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`, `freelance_notebook`, `delivery_app`, `vitrine_online`, `balanca_tempo_dinheiro`, `notificacoes_pix`, `armadilha_renda`.
 - Temas suportados: `neutro`, `alta`, `queda`, `alerta`, `luxo`, `dark`.
 - Comandos de execução:
   - Atalhos via `Makefile`: `make all`, `make audio`, `make video`, `make check`, `make status`, `make clean`

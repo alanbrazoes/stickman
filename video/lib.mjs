@@ -587,6 +587,68 @@ export const ACESSORIOS = {
     ctx.fillStyle = BRAND.accent;
     ctx.fillText("?", cx + 44, headY - 38 + floatY);
   },
+
+  celular(ctx, { cx, sY, t }) {
+    const x = cx + 82;
+    const y = sY - 14;
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 16, y - 40, 32, 54, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Tela ativa + badge de notificação pulsando
+    ctx.fillStyle = BRAND.cyan;
+    ctx.beginPath();
+    ctx.roundRect(x - 11, y - 34, 22, 36, 3);
+    ctx.fill();
+    ctx.fillStyle = BRAND.up;
+    ctx.beginPath();
+    ctx.arc(x + 14, y - 38, 6 + Math.sin(t * 8) * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  },
+
+  notebook(ctx, { cx, sY }) {
+    const x = cx + 86;
+    const y = sY - 6;
+    // Tela
+    ctx.fillStyle = BRAND.surface;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 30, y - 38, 60, 36, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = BRAND.cyan;
+    ctx.fillRect(x - 23, y - 31, 46, 22);
+    // Base/teclado
+    ctx.fillStyle = BRAND.muted;
+    ctx.beginPath();
+    ctx.roundRect(x - 38, y - 2, 76, 10, 4);
+    ctx.fill();
+    ctx.stroke();
+  },
+
+  caixa_entrega(ctx, { cx, sY }) {
+    const x = cx + 84;
+    const y = sY - 8;
+    ctx.fillStyle = "#d97706";
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 26, y - 24, 52, 46, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Fita adesiva
+    ctx.fillStyle = BRAND.accent;
+    ctx.fillRect(x - 6, y - 24, 12, 46);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+    ctx.fillRect(x - 24, y - 6, 48, 4);
+  },
 };
 
 export const TEMAS = {
@@ -1584,6 +1646,289 @@ export const CENARIOS = {
     ctx.textAlign = "center";
     ctx.fillText("FECHADA", 0, 12);
     ctx.restore();
+  },
+
+  freelance_notebook(ctx, t, p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
+    // Tela do notebook
+    drawPanel(ctx, 110, 130, 500, 290, { acento, fill: BRAND.surface, border: BRAND.muted });
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(70, 420, 580, 26, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Título e valor
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 26px ${FONT_FAMILY}`;
+    ctx.textAlign = "left";
+    ctx.fillText(opts.label ?? "FREELA", 145, 185);
+    ctx.fillStyle = BRAND.up;
+    ctx.font = `bold 42px ${FONT_FAMILY}`;
+    ctx.textAlign = "right";
+    ctx.fillText("+R$", 575, 192);
+
+    // Linhas de tarefa + barra de progresso animada
+    for (let i = 0; i < 3; i++) {
+      const y = 228 + i * 42;
+      ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.beginPath();
+      ctx.roundRect(145, y, 290 - i * 45, 18, 6);
+      ctx.fill();
+      ctx.fillStyle = BRAND.up;
+      ctx.beginPath();
+      ctx.arc(556, y + 9, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const barW = 430;
+    const fillW = barW * Math.max(0.18, Math.min(1, easeOutCubic(p * 1.4)));
+    ctx.fillStyle = BRAND.bg;
+    ctx.beginPath();
+    ctx.roundRect(145, 366, barW, 20, 10);
+    ctx.fill();
+    ctx.fillStyle = acento;
+    ctx.beginPath();
+    ctx.roundRect(145, 366, fillW, 20, 10);
+    ctx.fill();
+  },
+
+  delivery_app(ctx, t, p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.warn;
+    drawPanel(ctx, 210, 105, 300, 425, { acento, radius: 28, fill: BRAND.surface });
+    // Mapa / rota
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+    ctx.lineWidth = 2;
+    for (let x = 250; x < 500; x += 44) line(ctx, x, 145, x, 410);
+    for (let y = 175; y < 410; y += 44) line(ctx, 232, y, 488, y);
+
+    const pts = [
+      [260, 380],
+      [310, 315],
+      [395, 295],
+      [455, 200],
+    ];
+    drawPolylineProgress(ctx, pts, 0.25 + 0.75 * easeOutCubic(p * 1.3), acento, 7);
+
+    // Card inferior no app
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.border;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(236, 424, 248, 76, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 24px ${FONT_FAMILY}`;
+    ctx.textAlign = "left";
+    ctx.fillText(opts.label ?? "CORRIDA", 254, 470);
+    ctx.fillStyle = BRAND.up;
+    ctx.font = `bold 28px ${FONT_FAMILY}`;
+    ctx.textAlign = "right";
+    ctx.fillText("+$", 468, 472);
+  },
+
+  vitrine_online(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
+    drawPanel(ctx, 80, 120, 560, 395, { acento });
+    // Barra de navegador
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.beginPath();
+    ctx.roundRect(104, 146, 512, 42, 10);
+    ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = [BRAND.down, BRAND.warn, BRAND.up][i];
+      ctx.beginPath();
+      ctx.arc(128 + i * 24, 167, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = BRAND.muted;
+    ctx.font = `bold 22px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText(opts.label ?? "LOJA ONLINE", width / 2 + 24, 174);
+
+    // Grade de produtos / pacotes
+    const cards = [
+      { x: 118, y: 222, c: "#d97706" },
+      { x: 294, y: 222, c: BRAND.cyan },
+      { x: 470, y: 222, c: BRAND.purple },
+    ];
+    cards.forEach((card, i) => {
+      const lift = Math.sin(t * 4 + i * 1.4) * 5;
+      drawPanel(ctx, card.x, card.y + lift, 134, 185, { fill: BRAND.surfaceAlt, border: BRAND.border });
+      ctx.fillStyle = card.c;
+      ctx.strokeStyle = BRAND.ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(card.x + 26, card.y + 30 + lift, 82, 74, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = BRAND.up;
+      ctx.font = `bold 26px ${FONT_FAMILY}`;
+      ctx.textAlign = "center";
+      ctx.fillText("+R$", card.x + 67, card.y + 152 + lift);
+    });
+
+    // Badge de pedido
+    ctx.fillStyle = BRAND.up;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(245, 434, 230, 50, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#052e16";
+    ctx.font = `bold 26px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("VENDA FEITA", width / 2, 468);
+  },
+
+  balanca_tempo_dinheiro(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.accent;
+    drawPanel(ctx, 70, 120, 580, 395, { acento });
+    const cx = width / 2;
+    const tilt = Math.sin(t * 2.8) * 0.14;
+
+    // Base e haste
+    ctx.fillStyle = BRAND.border;
+    ctx.beginPath();
+    ctx.roundRect(cx - 84, 456, 168, 22, 8);
+    ctx.fill();
+    ctx.fillRect(cx - 10, 225, 20, 234);
+
+    // Barra inclinável
+    ctx.save();
+    ctx.translate(cx, 232);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = BRAND.light;
+    ctx.lineWidth = 10;
+    ctx.lineCap = "round";
+    line(ctx, -185, 0, 185, 0);
+
+    // Prato esquerdo: TEMPO (relógio)
+    ctx.translate(-165, 92);
+    ctx.rotate(-tilt);
+    ctx.strokeStyle = BRAND.muted;
+    ctx.lineWidth = 3;
+    line(ctx, 0, -92, 0, -32);
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.cyan;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 12, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = BRAND.light;
+    ctx.lineWidth = 4;
+    line(ctx, 0, 12, 0, -14);
+    line(ctx, 0, 12, 18, 18);
+    ctx.restore();
+
+    // Prato direito: DINHEIRO ($)
+    ctx.save();
+    ctx.translate(cx, 232);
+    ctx.rotate(tilt);
+    ctx.translate(165, 92);
+    ctx.rotate(-tilt);
+    ctx.strokeStyle = BRAND.muted;
+    ctx.lineWidth = 3;
+    line(ctx, 0, -92, 0, -32);
+    ctx.fillStyle = BRAND.up;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 12, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#052e16";
+    ctx.font = `bold 44px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("$", 0, 27);
+    ctx.restore();
+
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 28px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText(opts.label ?? "TEMPO × RENDA", cx, 172);
+  },
+
+  notificacoes_pix(ctx, _t, p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.up;
+    drawPanel(ctx, 90, 115, 540, 400, { acento });
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 26px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText(opts.label ?? "ENTRADAS", width / 2, 166);
+
+    const itens = [
+      { titulo: "Pix recebido", valor: "+R$ 45" },
+      { titulo: "Venda aprovada", valor: "+R$ 120" },
+      { titulo: "Comissão caiu", valor: "+R$ 80" },
+    ];
+    itens.forEach((item, i) => {
+      const reveal = easeOutBack(Math.max(0, Math.min(1, (p - i * 0.18) / 0.35)));
+      if (reveal <= 0.02) return;
+      const y = 200 + i * 96;
+      ctx.save();
+      ctx.translate(width / 2, y + 36);
+      ctx.scale(0.8 + 0.2 * reveal, 0.8 + 0.2 * reveal);
+      ctx.globalAlpha = Math.min(1, reveal);
+      drawPanel(ctx, -226, -36, 452, 72, {
+        fill: BRAND.surfaceAlt,
+        border: acento,
+        radius: 14,
+      });
+      ctx.fillStyle = acento;
+      ctx.beginPath();
+      ctx.arc(-186, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = BRAND.ink;
+      ctx.font = `bold 22px ${FONT_FAMILY}`;
+      ctx.textAlign = "center";
+      ctx.fillText("$", -186, 8);
+      ctx.fillStyle = BRAND.light;
+      ctx.font = `bold 24px ${FONT_FAMILY}`;
+      ctx.textAlign = "left";
+      ctx.fillText(item.titulo, -154, 8);
+      ctx.fillStyle = acento;
+      ctx.font = `bold 26px ${FONT_FAMILY}`;
+      ctx.textAlign = "right";
+      ctx.fillText(item.valor, 204, 9);
+      ctx.restore();
+    });
+  },
+
+  armadilha_renda(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.down;
+    drawPanel(ctx, 80, 125, 560, 385, { acento, fill: "#1b1220", border: acento });
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 28px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText(opts.label ?? "CONTA ESCONDIDA", width / 2, 178);
+
+    // Barra grande (bruto) vs barra pequena (sobra líquida)
+    const pulse = Math.sin(t * 6) * 4;
+    ctx.fillStyle = BRAND.muted;
+    ctx.font = `bold 22px ${FONT_FAMILY}`;
+    ctx.textAlign = "left";
+    ctx.fillText("BRUTO", 130, 248);
+    ctx.fillStyle = BRAND.up;
+    ctx.beginPath();
+    ctx.roundRect(130, 260, 440, 46, 10);
+    ctx.fill();
+
+    ctx.fillStyle = BRAND.muted;
+    ctx.fillText("CUSTOS / TEMPO", 130, 344);
+    ctx.fillStyle = acento;
+    ctx.beginPath();
+    ctx.roundRect(130, 356, 330 + pulse, 46, 10);
+    ctx.fill();
+
+    ctx.fillStyle = BRAND.accent;
+    ctx.font = `bold 34px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("SOBRA POUCO!", width / 2, 462);
   },
 };
 
