@@ -46,14 +46,20 @@ const TRANSICOES = {
   zoom: 6,
 };
 
-function escolherPlano(cena, idx) {
+function escolherPlano(cena, idx, prevPlano) {
   if (cena.plano) return cena.plano;
-  if (idx === 0) return "aberto";
-  if (cena.pose === "desespero" || cena.cenario === "erro_sistema" || cena.expressao === "surpreso") {
-    return "close";
+  let escolhida = "aberto";
+  if (idx > 0) {
+    if (cena.pose === "desespero" || cena.cenario === "erro_sistema" || cena.expressao === "surpreso") {
+      escolhida = "close";
+    } else if (cena.pose === "pensando" || cena.pose === "segurando") {
+      escolhida = "medio";
+    }
   }
-  if (cena.pose === "pensando" || cena.pose === "segurando") return "medio";
-  return "aberto";
+  if (prevPlano && escolhida === prevPlano) {
+    return prevPlano === "aberto" ? "medio" : "aberto";
+  }
+  return escolhida;
 }
 
 function escolherTransicao(cena, hasShake) {
@@ -110,6 +116,31 @@ function validarRoteiro(cenas) {
     console.error("Erros em roteiro.json:\n" + erros.map((e) => `  - ${e}`).join("\n"));
     process.exit(1);
   }
+
+  // Avisos não-bloqueantes de qualidade para todos os vídeos
+  let poseRun = 1;
+  let cenRun = 1;
+  cenas.forEach((c, i) => {
+    if (i > 0 && c.pose && c.pose === cenas[i - 1].pose) poseRun++;
+    else poseRun = 1;
+    if (poseRun === 3) {
+      console.warn(`[aviso] cena ${i}: 3+ cenas seguidas com pose "${c.pose}".`);
+    }
+
+    if (i > 0 && c.cenario && c.cenario === cenas[i - 1].cenario) cenRun++;
+    else cenRun = 1;
+    if (cenRun === 3) {
+      console.warn(`[aviso] cena ${i}: 3+ cenas seguidas com cenario "${c.cenario}".`);
+    }
+
+    const hookTexto = c.hook === false ? null : (c.hook ?? (i === 0 ? c.texto : null));
+    if (hookTexto && c.badge) {
+      console.warn(`[aviso] cena ${i}: "badge" será adiado até o fim do hook para evitar sobreposição.`);
+    }
+    if (i === 0 && typeof c.hook === "string" && c.hook.trim().toLowerCase() === c.texto.trim().toLowerCase()) {
+      console.warn(`[aviso] cena 0: "hook" idêntico ao texto da legenda.`);
+    }
+  });
 }
 
 function duracaoCena(cena, i) {
@@ -173,7 +204,9 @@ const ff = spawn(
   { stdio: ["pipe", "inherit", "inherit"] },
 );
 
+const HOOK_DURATION = 1.65;
 let frameIndex = 0;
+let prevPlano = null;
 for (let idx = 0; idx < cenas.length; idx++) {
   const cena = cenas[idx];
   const total = frameCounts[idx];
@@ -184,7 +217,8 @@ for (let idx = 0; idx < cenas.length; idx++) {
   const isDark = Boolean(tema.dark);
   const hasShake =
     cena.shake ?? (cena.pose === "desespero" || cena.cenario === "erro_sistema" || cena.cenario === "bolsa_queda");
-  const planoKey = escolherPlano(cena, idx);
+  const planoKey = escolherPlano(cena, idx, prevPlano);
+  prevPlano = planoKey;
   const plano = PLANOS[planoKey] ?? PLANOS.aberto;
   const transicao = escolherTransicao(cena, hasShake);
   const transFrames = idx > 0 ? (TRANSICOES[transicao] ?? TRANSITION_FRAMES) : 0;
@@ -205,16 +239,17 @@ for (let idx = 0; idx < cenas.length; idx++) {
     // Camada 0: fundo global (full-bleed, fora do zoom para evitar borda vazia no shake)
     drawBackground(ctx, WIDTH, HEIGHT, { fundo, acento, dark: isDark });
 
-    // Camada 1: cenário de fundo atrás do stickman, sempre contido na safe area (sem invadir a cabeça nem o hook)
+    // Camada 1: cenário de fundo com folga vertical e paralaxe suave da câmera
     if (drawCenario) {
-      const cenarioScale = hookTexto ? 0.52 : 0.62;
-      const cenarioY = hookTexto ? 308 : 260;
+      const cenarioScale = hookTexto ? 0.5 : 0.58;
+      const cenarioY = hookTexto ? 290 : 245;
+      const parallaxZoom = 1 + (zoom - 1) * 0.35;
       ctx.save();
       ctx.globalAlpha = 0.96;
-      ctx.translate(SAFE_CENTER_X + shakeX, cenarioY + shakeY);
-      ctx.scale(cenarioScale, cenarioScale);
+      ctx.translate(SAFE_CENTER_X + shakeX * 0.6, cenarioY + shakeY * 0.6);
+      ctx.scale(cenarioScale * parallaxZoom, cenarioScale * parallaxZoom);
       ctx.translate(-WIDTH / 2, -320);
-      drawCenario(ctx, t, p, WIDTH, HEIGHT, { dark: isDark, acento });
+      drawCenario(ctx, t, p, WIDTH, HEIGHT, { dark: isDark, acento, label: cena.label });
       ctx.restore();
     }
 
@@ -270,12 +305,12 @@ for (let idx = 0; idx < cenas.length; idx++) {
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
     }
 
-    // Camada 4: elementos de retenção (hook de abertura / badge flutuante)
+    // Camada 4: elementos de retenção (hook de abertura / badge após hook para nunca sobrepor)
     if (hookTexto) {
-      drawHookCard(ctx, hookTexto, WIDTH, { t, acento });
+      drawHookCard(ctx, hookTexto, WIDTH, { t, acento, duration: HOOK_DURATION });
     }
-    if (cena.badge) {
-      drawBadge(ctx, cena.badge, WIDTH, { t, acento });
+    if (cena.badge && (!hookTexto || t >= HOOK_DURATION)) {
+      drawBadge(ctx, cena.badge, WIDTH, { t: hookTexto ? t - HOOK_DURATION : t, acento });
     }
 
     drawSubtitle(ctx, cena.texto, WIDTH, HEIGHT, { p, acento, mouth });

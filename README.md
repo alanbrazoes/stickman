@@ -20,7 +20,7 @@ A única dependência Node é `@napi-rs/canvas`.
 
 ## Como usar
 
-1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `tema`, `fundo`, `acento`, `shake`, `hook`, `badge`, `plano`, `transicao`, `personagens`, `voz`, `velocidade`, `pausa`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir):
+1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `label`, `tema`, `fundo`, `acento`, `shake`, `hook`, `badge`, `plano`, `transicao`, `personagens`, `voz`, `velocidade`, `pausa`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir; `label` personaliza o título/texto exibido pelo cenário quando suportado):
 
 ```json
 [

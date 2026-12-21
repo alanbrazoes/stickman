@@ -169,26 +169,28 @@ function getPoseJoints(pose, cx, sY, hipY, t, baseY) {
 
   if (pose === "andando") {
     const s = Math.sin(t * 6);
+    const leftLift = Math.max(0, s) * 10;
+    const rightLift = Math.max(0, -s) * 10;
     return {
       leftArm: [
         [lsX, sY],
-        [lsX - 8 - s * 22, sY + 56],
-        [lsX - 6 - s * 38, sY + 106],
+        [lsX - 8 - s * 22, sY + 52],
+        [lsX - 6 - s * 34, sY + 98],
       ],
       rightArm: [
         [rsX, sY],
-        [rsX + 8 + s * 22, sY + 56],
-        [rsX + 6 + s * 38, sY + 106],
+        [rsX + 8 + s * 22, sY + 52],
+        [rsX + 6 + s * 34, sY + 98],
       ],
       leftLeg: [
         [llX, hipY],
-        [llX - s * 22, hipY + (footY - hipY) * 0.5],
-        [llX - s * 42, footY],
+        [llX - s * 18 + 6, hipY + (footY - hipY) * 0.5 - leftLift * 0.5],
+        [llX - s * 34, footY - leftLift],
       ],
       rightLeg: [
         [rlX, hipY],
-        [rlX + s * 22, hipY + (footY - hipY) * 0.5],
-        [rlX + s * 42, footY],
+        [rlX + s * 18 + 6, hipY + (footY - hipY) * 0.5 - rightLift * 0.5],
+        [rlX + s * 34, footY - rightLift],
       ],
     };
   }
@@ -886,7 +888,7 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
   const scaleY = enterScale * squashY;
 
   const cx = walkX + shakeX;
-  const hipY = baseY - 195 + bob;
+  const hipY = baseY - 175 + bob;
   const waistY = hipY - 34;
   const neckY = waistY - 94 + breath;
   const headY = neckY - 35;
@@ -1026,6 +1028,11 @@ export function drawGround(ctx, width, y = 809, { dark = true, acento = BRAND.cy
   }
 }
 
+function easeOutCubic(x) {
+  const t = Math.max(0, Math.min(1, x));
+  return 1 - Math.pow(1 - t, 3);
+}
+
 export const CENARIOS = {
   intro(ctx, t, p, width, _height, opts = {}) {
     const acento = opts.acento ?? BRAND.cyan;
@@ -1062,15 +1069,15 @@ export const CENARIOS = {
     ctx.textAlign = "center";
     ctx.fillText("$", cx, cy + 28);
 
-    ctx.fillStyle = BRAND.up;
-    ctx.font = `bold 36px ${FONT_FAMILY}`;
-    ctx.fillText("▲ +12%", cx - 185, 210 - floatY * 0.5);
-    ctx.fillStyle = BRAND.down;
-    ctx.fillText("▼ -8%", cx + 185, 430 + floatY * 0.5);
+    if (opts.label) {
+      ctx.fillStyle = BRAND.light;
+      ctx.font = `bold 34px ${FONT_FAMILY}`;
+      ctx.fillText(opts.label, cx, cy + 148);
+    }
   },
 
-  bolsa_alta(ctx, t, p) {
-    drawChartBox(ctx, 50, 120, 620, 380, "MERCADO EM ALTA", { acento: BRAND.up });
+  bolsa_alta(ctx, _t, p, _width, _height, opts = {}) {
+    drawChartBox(ctx, 50, 120, 620, 380, opts.label ?? "ALTA", { acento: BRAND.up });
     const pts = [
       [90, 450],
       [200, 400],
@@ -1079,11 +1086,12 @@ export const CENARIOS = {
       [510, 270],
       [620, 185],
     ];
-    drawPolylineProgress(ctx, pts, 0.25 + p * 0.75, BRAND.up, 8, 476);
+    const prog = 0.15 + 0.85 * easeOutCubic(Math.min(1, p * 1.4));
+    drawPolylineProgress(ctx, pts, prog, BRAND.up, 8, 476);
   },
 
-  bolsa_queda(ctx, t, p) {
-    drawChartBox(ctx, 50, 120, 620, 380, "QUEDA BRUSCA!", { acento: BRAND.down });
+  bolsa_queda(ctx, _t, p, _width, _height, opts = {}) {
+    drawChartBox(ctx, 50, 120, 620, 380, opts.label ?? "QUEDA", { acento: BRAND.down });
     const pts = [
       [90, 195],
       [190, 185],
@@ -1092,7 +1100,8 @@ export const CENARIOS = {
       [500, 390],
       [620, 460],
     ];
-    drawPolylineProgress(ctx, pts, 0.2 + p * 0.8, BRAND.down, 8, 476);
+    const prog = 0.15 + 0.85 * easeOutCubic(Math.min(1, p * 1.4));
+    drawPolylineProgress(ctx, pts, prog, BRAND.down, 8, 476);
   },
 
   mesa_trade(ctx, t, _p, _width, _height, opts = {}) {
@@ -1112,7 +1121,7 @@ export const CENARIOS = {
     // Suporte e monitor
     ctx.fillStyle = BRAND.border;
     ctx.fillRect(344, 400, 32, 30);
-    drawChartBox(ctx, 180, 165, 360, 235, "AO VIVO", { acento });
+    drawChartBox(ctx, 180, 165, 360, 235, opts.label ?? "AO VIVO", { acento });
 
     // Velas (candlesticks)
     const candles = [
@@ -1136,9 +1145,9 @@ export const CENARIOS = {
     }
   },
 
-  montanha_russa(ctx, t, p, _width, _height, opts = {}) {
+  montanha_russa(ctx, _t, p, _width, _height, opts = {}) {
     const acento = opts.acento ?? BRAND.cyan;
-    drawChartBox(ctx, 50, 120, 620, 380, "LONGO PRAZO", { acento });
+    drawChartBox(ctx, 50, 120, 620, 380, opts.label ?? "EVOLUÇÃO", { acento });
     const pts = [
       [90, 430],
       [170, 350],
@@ -1149,7 +1158,8 @@ export const CENARIOS = {
       [550, 275],
       [625, 180],
     ];
-    drawPolylineProgress(ctx, pts, 1, BRAND.cyan, 7, 476);
+    const prog = 0.2 + 0.8 * easeOutCubic(Math.min(1, p * 1.4));
+    drawPolylineProgress(ctx, pts, prog, BRAND.cyan, 7, 476);
 
     // Linha tracejada de tendência
     ctx.save();
@@ -1160,7 +1170,7 @@ export const CENARIOS = {
     ctx.restore();
   },
 
-  cofre_moedas(ctx, t, p, _width, _height, opts = {}) {
+  cofre_moedas(ctx, _t, p, _width, _height, opts = {}) {
     const acento = opts.acento ?? BRAND.accent;
     drawPanel(ctx, 60, 115, 600, 415, { acento });
     const base = 500;
@@ -1170,7 +1180,7 @@ export const CENARIOS = {
       { x: 366, h: 225 },
       { x: 490, h: 300 },
     ];
-    const grow = Math.min(1, 0.25 + p * 0.9);
+    const grow = 0.2 + 0.8 * easeOutCubic(Math.min(1, p * 2.2));
     for (const b of bars) {
       const bh = b.h * grow;
       ctx.fillStyle = hexToRgba(BRAND.up, 0.9);
@@ -1484,7 +1494,7 @@ export const CENARIOS = {
     }
   },
 
-  erro_sistema(ctx, t, _p, width) {
+  erro_sistema(ctx, t, _p, width, _height, opts = {}) {
     const shake = Math.sin(t * 36) * 5;
     drawPanel(ctx, 90 + shake, 145, 540, 335, {
       acento: BRAND.down,
@@ -1508,7 +1518,7 @@ export const CENARIOS = {
     ctx.fillStyle = "#fca5a5";
     ctx.font = `bold 44px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
-    ctx.fillText("ERRO -2x", width / 2 + shake, 392);
+    ctx.fillText(opts.label ?? "ERRO", width / 2 + shake, 392);
   },
 
   bolsa_fechada(ctx, t, _p, width, _height, opts = {}) {
@@ -1625,7 +1635,7 @@ export function drawSubtitle(
   const safeCenterX = getSafeCenterX(width);
   const fontSize = 42;
   const lineHeight = 56;
-  const padX = 16;
+  const padX = 26;
   const maxWidth = safeW - padX * 2;
 
   ctx.save();
@@ -1655,7 +1665,7 @@ export function drawSubtitle(
   }
 
   // Agrupa em chunks curtos (2–4 palavras) para ritmo dinâmico (Shorts/Reels)
-  const spaceW = Math.max(ctx.measureText(" ").width * 2.1, 24);
+  const spaceW = Math.max(ctx.measureText(" ").width * 1.25, 14);
   const chunks = [];
   let current = [];
   let currentChars = 0;
@@ -1682,6 +1692,15 @@ export function drawSubtitle(
   }
   if (current.length) chunks.push(current);
 
+  // Evita palavra órfã no último chunk rebalanceando com o anterior
+  if (chunks.length >= 2) {
+    const last = chunks[chunks.length - 1];
+    const prev = chunks[chunks.length - 2];
+    if (last.length === 1 && prev.length >= 3) {
+      last.unshift(prev.pop());
+    }
+  }
+
   const activeChunk =
     chunks.find((ch) => ch.some((item) => item.idx === activeIdx)) ?? chunks[chunks.length - 1];
 
@@ -1690,8 +1709,7 @@ export function drawSubtitle(
   const startY = height - SAFE_AREA.bottom - totalH + lineHeight / 2;
 
   lines.forEach((lineObj, li) => {
-    // Espaço extra ao redor da palavra ativa para o pill nunca cobrir a vizinha
-    const activeExtra = 10;
+    const activeExtra = 6;
     const extraW = lineObj.words.some((item) => item.idx === activeIdx) ? activeExtra * 2 : 0;
     let x = safeCenterX - (lineObj.width + extraW) / 2;
     const y = startY + li * lineHeight;
