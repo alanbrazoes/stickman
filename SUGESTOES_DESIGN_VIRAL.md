@@ -31,32 +31,32 @@ Diagnóstico baseado em `video/lib.mjs`, `video/render.mjs`, `gerar.sh` e `rotei
 ## Detalhamento das Ideias
 
 ### 1. Gancho Visual nos Primeiros 1,5s (Retenção)
-- [ ] Card de impacto na abertura (`hook`): título curto no topo da `SAFE_AREA` nos primeiros 1–2s com entrada em *pop* e contraste alto.
-- [ ] Corte de energia inicial: zoom rápido (`1.12 → 1.0` nos primeiros 0.4s) na abertura.
-- [ ] Preset **dark editorial** opcional (ex.: `#0b1020` com alto contraste).
+- [x] Card de impacto na abertura (`hook`): título curto no topo da `SAFE_AREA` nos primeiros 1–2s com entrada em *pop* e contraste alto.
+- [x] Corte de energia inicial: zoom rápido (`1.12 → 1.0` nos primeiros 0.4s) na abertura.
+- [x] Preset **dark editorial** opcional (ex.: `#0b1020` com alto contraste).
 
 ### 2. Legendas Mais Dinâmicas (Estilo Shorts/Reels/TikTok)
-- [ ] Modo *chunks* (2–4 palavras por vez) trocando junto com a fala.
-- [ ] Pulso/escala na palavra ativa usando o envelope RMS (`audio/envelopes.json`).
-- [ ] *Pill highlight* apenas na palavra ativa + texto branco com contorno escuro grosso (sem caixa retangular pesada na frase inteira).
-- [ ] Cor de keyword alinhada ao `tema`/`acento` da cena.
+- [x] Modo *chunks* (2–4 palavras por vez) trocando junto com a fala.
+- [x] Pulso/escala na palavra ativa usando o envelope RMS (`audio/envelopes.json`).
+- [x] *Pill highlight* apenas na palavra ativa + texto branco com contorno escuro grosso (sem caixa retangular pesada na frase inteira).
+- [x] Cor de keyword alinhada ao `tema`/`acento` da cena.
 
 ### 3. Direção de Arte e Camadas (Profundidade)
-- [ ] Melhor separação entre fundo, cenário e personagem (gradiente/ruído/parallax/*rim light*).
-- [ ] Cenários menos retangulares (cantos arredondados, sombras e elementos animados de fundo).
-- [ ] Badge/carimbo animado reutilizável (`drawBadge`) no canto superior direito da `SAFE_AREA`.
+- [x] Melhor separação entre fundo, cenário e personagem (gradiente/ruído/parallax/*rim light*).
+- [x] Cenários menos retangulares (cantos arredondados, sombras e elementos animados de fundo).
+- [x] Badge/carimbo animado reutilizável (`drawBadge`) no canto superior direito da `SAFE_AREA`.
 
 ### 4. Ritmo, Movimento e "Juice" (Anti-monotonia)
-- [ ] Alternar transições por energia (`corte`, `slide`, `zoom`, `fade`).
-- [ ] Variação de enquadramento (`aberto`, `medio`, `close`).
-- [ ] *Hitstop*/flash branco curto ou vinheta pulsante em cenas de `queda` / `alerta`.
-- [ ] Micro-animações no stickman (*squash & stretch*, antecipação, linhas de emoção).
+- [x] Alternar transições por energia (`corte`, `slide`, `zoom`, `fade`).
+- [x] Variação de enquadramento (`aberto`, `medio`, `close`).
+- [x] *Hitstop*/flash branco curto ou vinheta pulsante em cenas de `queda` / `alerta`.
+- [x] Micro-animações no stickman (*squash & stretch*, antecipação, linhas de emoção).
 
 ### 5. Identidade do Personagem
-- [ ] Detalhe fixo de marca (boné, gravata, cachecol ou contorno duplo).
-- [ ] Cenas com 2 personagens / comparação lado a lado.
+- [x] Detalhe fixo de marca (camiseta `#facc15` e short `#cbd5e1` — substituiu a gravata).
+- [x] Cenas com 2 personagens / comparação lado a lado (`personagens` no `roteiro.json`).
 
 ### 6. Design de Som (Impacto Percebido)
-- [ ] SFX curtos nos cortes e impactos (whoosh, pop, ding, glitch/buzz, queda).
-- [ ] Variação de pausas na voz (mais secas entre frases rápidas, mais longas antes de viradas).
-- [ ] Loop perfeito conectando o final da última cena com o primeiro frame.
+- [x] SFX curtos nos cortes e impactos (whoosh, pop, ding, glitch/buzz, queda).
+- [x] Variação de pausas na voz (mais secas entre frases rápidas, mais longas antes de viradas).
+- [x] Loop perfeito conectando o final da última cena com o primeiro frame.

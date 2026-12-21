@@ -26,6 +26,7 @@ Use este fluxo para gerar a narração em `pt-br` com `audio/tts.py` (`~/venv-ko
 ```
 
 O script:
+
 - lê `roteiro.json` na raiz;
 - usa cache por hash (`SHA-1` de `voz|velocidade|pausa|texto`) em `audio/cache.json` e só carrega o Kokoro se alguma cena mudar;
 - apara silêncios mortos nas pontas (`trim_silence`) e adiciona a pausa final de cada cena;

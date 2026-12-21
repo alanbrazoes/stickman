@@ -169,26 +169,28 @@ function getPoseJoints(pose, cx, sY, hipY, t, baseY) {
 
   if (pose === "andando") {
     const s = Math.sin(t * 6);
+    const leftLift = Math.max(0, s) * 10;
+    const rightLift = Math.max(0, -s) * 10;
     return {
       leftArm: [
         [lsX, sY],
-        [lsX - 8 - s * 22, sY + 56],
-        [lsX - 6 - s * 38, sY + 106],
+        [lsX - 8 - s * 22, sY + 52],
+        [lsX - 6 - s * 34, sY + 98],
       ],
       rightArm: [
         [rsX, sY],
-        [rsX + 8 + s * 22, sY + 56],
-        [rsX + 6 + s * 38, sY + 106],
+        [rsX + 8 + s * 22, sY + 52],
+        [rsX + 6 + s * 34, sY + 98],
       ],
       leftLeg: [
         [llX, hipY],
-        [llX - s * 22, hipY + (footY - hipY) * 0.5],
-        [llX - s * 42, footY],
+        [llX - s * 18 + 6, hipY + (footY - hipY) * 0.5 - leftLift * 0.5],
+        [llX - s * 34, footY - leftLift],
       ],
       rightLeg: [
         [rlX, hipY],
-        [rlX + s * 22, hipY + (footY - hipY) * 0.5],
-        [rlX + s * 42, footY],
+        [rlX + s * 18 + 6, hipY + (footY - hipY) * 0.5 - rightLift * 0.5],
+        [rlX + s * 34, footY - rightLift],
       ],
     };
   }
@@ -585,6 +587,68 @@ export const ACESSORIOS = {
     ctx.fillStyle = BRAND.accent;
     ctx.fillText("?", cx + 44, headY - 38 + floatY);
   },
+
+  celular(ctx, { cx, sY, t }) {
+    const x = cx + 82;
+    const y = sY - 14;
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 16, y - 40, 32, 54, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Tela ativa + badge de notificação pulsando
+    ctx.fillStyle = BRAND.cyan;
+    ctx.beginPath();
+    ctx.roundRect(x - 11, y - 34, 22, 36, 3);
+    ctx.fill();
+    ctx.fillStyle = BRAND.up;
+    ctx.beginPath();
+    ctx.arc(x + 14, y - 38, 6 + Math.sin(t * 8) * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  },
+
+  notebook(ctx, { cx, sY }) {
+    const x = cx + 86;
+    const y = sY - 6;
+    // Tela
+    ctx.fillStyle = BRAND.surface;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 30, y - 38, 60, 36, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = BRAND.cyan;
+    ctx.fillRect(x - 23, y - 31, 46, 22);
+    // Base/teclado
+    ctx.fillStyle = BRAND.muted;
+    ctx.beginPath();
+    ctx.roundRect(x - 38, y - 2, 76, 10, 4);
+    ctx.fill();
+    ctx.stroke();
+  },
+
+  caixa_entrega(ctx, { cx, sY }) {
+    const x = cx + 84;
+    const y = sY - 8;
+    ctx.fillStyle = "#d97706";
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(x - 26, y - 24, 52, 46, 6);
+    ctx.fill();
+    ctx.stroke();
+    // Fita adesiva
+    ctx.fillStyle = BRAND.accent;
+    ctx.fillRect(x - 6, y - 24, 12, 46);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+    ctx.fillRect(x - 24, y - 6, 48, 4);
+  },
 };
 
 export const TEMAS = {
@@ -872,15 +936,21 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
         : 0;
   const breath = Math.sin(t * 2.8) * 2;
 
-  // Ease-out suave (leve overshoot) na entrada de cada cena
+  // Ease-out suave (leve overshoot) + squash & stretch na entrada e comemoração
   const enterT = Math.min(1, t / 0.18);
   const c1 = 1.7;
   const c3 = c1 + 1;
   const easeOut = 1 + c3 * Math.pow(enterT - 1, 3) + c1 * Math.pow(enterT - 1, 2);
   const enterScale = (0.92 + 0.08 * easeOut) * scale;
+  const squashY =
+    1 -
+    Math.sin(enterT * Math.PI) * 0.07 +
+    (pose === "comemorando" ? Math.sin(t * 16) * 0.04 : 0);
+  const scaleX = enterScale * (2 - squashY);
+  const scaleY = enterScale * squashY;
 
   const cx = walkX + shakeX;
-  const hipY = baseY - 195 + bob;
+  const hipY = baseY - 175 + bob;
   const waistY = hipY - 34;
   const neckY = waistY - 94 + breath;
   const headY = neckY - 35;
@@ -893,7 +963,7 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
 
   ctx.save();
   ctx.translate(cx, baseY);
-  ctx.scale(enterScale, enterScale);
+  ctx.scale(scaleX, scaleY);
   ctx.translate(-cx, -baseY);
 
   // Membros sólidos (brancos com contorno escuro no dark para máximo contraste)
@@ -1005,19 +1075,15 @@ function drawPolylineProgress(ctx, points, progress, color, lineWidth = 8, fillB
 }
 
 export function drawGround(ctx, width, y = 809, { dark = true, acento = BRAND.cyan } = {}) {
-  const lx = SAFE_AREA.left;
-  const rx = width - SAFE_AREA.right;
   ctx.strokeStyle = dark ? hexToRgba(acento, 0.45) : "rgba(148, 163, 184, 0.65)";
   ctx.lineWidth = 3.5;
   ctx.lineCap = "round";
-  line(ctx, lx, y, rx, y);
+  line(ctx, -200, y, width + 200, y);
+}
 
-  if (dark) {
-    // Ticks técnicos nas extremidades do chão
-    ctx.lineWidth = 2;
-    line(ctx, lx, y - 6, lx, y + 6);
-    line(ctx, rx, y - 6, rx, y + 6);
-  }
+function easeOutCubic(x) {
+  const t = Math.max(0, Math.min(1, x));
+  return 1 - Math.pow(1 - t, 3);
 }
 
 export const CENARIOS = {
@@ -1056,15 +1122,15 @@ export const CENARIOS = {
     ctx.textAlign = "center";
     ctx.fillText("$", cx, cy + 28);
 
-    ctx.fillStyle = BRAND.up;
-    ctx.font = `bold 36px ${FONT_FAMILY}`;
-    ctx.fillText("▲ +12%", cx - 185, 210 - floatY * 0.5);
-    ctx.fillStyle = BRAND.down;
-    ctx.fillText("▼ -8%", cx + 185, 430 + floatY * 0.5);
+    if (opts.label) {
+      ctx.fillStyle = BRAND.light;
+      ctx.font = `bold 34px ${FONT_FAMILY}`;
+      ctx.fillText(opts.label, cx, cy + 148);
+    }
   },
 
-  bolsa_alta(ctx, t, p) {
-    drawChartBox(ctx, 50, 120, 620, 380, "MERCADO EM ALTA", { acento: BRAND.up });
+  bolsa_alta(ctx, _t, p, _width, _height, opts = {}) {
+    drawChartBox(ctx, 50, 120, 620, 380, opts.label ?? "ALTA", { acento: BRAND.up });
     const pts = [
       [90, 450],
       [200, 400],
@@ -1073,11 +1139,12 @@ export const CENARIOS = {
       [510, 270],
       [620, 185],
     ];
-    drawPolylineProgress(ctx, pts, 0.25 + p * 0.75, BRAND.up, 8, 476);
+    const prog = 0.15 + 0.85 * easeOutCubic(Math.min(1, p * 1.4));
+    drawPolylineProgress(ctx, pts, prog, BRAND.up, 8, 476);
   },
 
-  bolsa_queda(ctx, t, p) {
-    drawChartBox(ctx, 50, 120, 620, 380, "QUEDA BRUSCA!", { acento: BRAND.down });
+  bolsa_queda(ctx, _t, p, _width, _height, opts = {}) {
+    drawChartBox(ctx, 50, 120, 620, 380, opts.label ?? "QUEDA", { acento: BRAND.down });
     const pts = [
       [90, 195],
       [190, 185],
@@ -1086,7 +1153,8 @@ export const CENARIOS = {
       [500, 390],
       [620, 460],
     ];
-    drawPolylineProgress(ctx, pts, 0.2 + p * 0.8, BRAND.down, 8, 476);
+    const prog = 0.15 + 0.85 * easeOutCubic(Math.min(1, p * 1.4));
+    drawPolylineProgress(ctx, pts, prog, BRAND.down, 8, 476);
   },
 
   mesa_trade(ctx, t, _p, _width, _height, opts = {}) {
@@ -1106,7 +1174,7 @@ export const CENARIOS = {
     // Suporte e monitor
     ctx.fillStyle = BRAND.border;
     ctx.fillRect(344, 400, 32, 30);
-    drawChartBox(ctx, 180, 165, 360, 235, "AO VIVO", { acento });
+    drawChartBox(ctx, 180, 165, 360, 235, opts.label ?? "AO VIVO", { acento });
 
     // Velas (candlesticks)
     const candles = [
@@ -1130,9 +1198,9 @@ export const CENARIOS = {
     }
   },
 
-  montanha_russa(ctx, t, p, _width, _height, opts = {}) {
+  montanha_russa(ctx, _t, p, _width, _height, opts = {}) {
     const acento = opts.acento ?? BRAND.cyan;
-    drawChartBox(ctx, 50, 120, 620, 380, "LONGO PRAZO", { acento });
+    drawChartBox(ctx, 50, 120, 620, 380, opts.label ?? "EVOLUÇÃO", { acento });
     const pts = [
       [90, 430],
       [170, 350],
@@ -1143,7 +1211,8 @@ export const CENARIOS = {
       [550, 275],
       [625, 180],
     ];
-    drawPolylineProgress(ctx, pts, 1, BRAND.cyan, 7, 476);
+    const prog = 0.2 + 0.8 * easeOutCubic(Math.min(1, p * 1.4));
+    drawPolylineProgress(ctx, pts, prog, BRAND.cyan, 7, 476);
 
     // Linha tracejada de tendência
     ctx.save();
@@ -1154,7 +1223,7 @@ export const CENARIOS = {
     ctx.restore();
   },
 
-  cofre_moedas(ctx, t, p, _width, _height, opts = {}) {
+  cofre_moedas(ctx, _t, p, _width, _height, opts = {}) {
     const acento = opts.acento ?? BRAND.accent;
     drawPanel(ctx, 60, 115, 600, 415, { acento });
     const base = 500;
@@ -1164,7 +1233,7 @@ export const CENARIOS = {
       { x: 366, h: 225 },
       { x: 490, h: 300 },
     ];
-    const grow = Math.min(1, 0.25 + p * 0.9);
+    const grow = 0.2 + 0.8 * easeOutCubic(Math.min(1, p * 2.2));
     for (const b of bars) {
       const bh = b.h * grow;
       ctx.fillStyle = hexToRgba(BRAND.up, 0.9);
@@ -1478,7 +1547,7 @@ export const CENARIOS = {
     }
   },
 
-  erro_sistema(ctx, t, _p, width) {
+  erro_sistema(ctx, t, _p, width, _height, opts = {}) {
     const shake = Math.sin(t * 36) * 5;
     drawPanel(ctx, 90 + shake, 145, 540, 335, {
       acento: BRAND.down,
@@ -1502,7 +1571,7 @@ export const CENARIOS = {
     ctx.fillStyle = "#fca5a5";
     ctx.font = `bold 44px ${FONT_FAMILY}`;
     ctx.textAlign = "center";
-    ctx.fillText("ERRO -2x", width / 2 + shake, 392);
+    ctx.fillText(opts.label ?? "ERRO", width / 2 + shake, 392);
   },
 
   bolsa_fechada(ctx, t, _p, width, _height, opts = {}) {
@@ -1578,6 +1647,289 @@ export const CENARIOS = {
     ctx.fillText("FECHADA", 0, 12);
     ctx.restore();
   },
+
+  freelance_notebook(ctx, t, p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
+    // Tela do notebook
+    drawPanel(ctx, 110, 130, 500, 290, { acento, fill: BRAND.surface, border: BRAND.muted });
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(70, 420, 580, 26, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Título e valor
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 26px ${FONT_FAMILY}`;
+    ctx.textAlign = "left";
+    ctx.fillText(opts.label ?? "FREELA", 145, 185);
+    ctx.fillStyle = BRAND.up;
+    ctx.font = `bold 42px ${FONT_FAMILY}`;
+    ctx.textAlign = "right";
+    ctx.fillText("+R$", 575, 192);
+
+    // Linhas de tarefa + barra de progresso animada
+    for (let i = 0; i < 3; i++) {
+      const y = 228 + i * 42;
+      ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.beginPath();
+      ctx.roundRect(145, y, 290 - i * 45, 18, 6);
+      ctx.fill();
+      ctx.fillStyle = BRAND.up;
+      ctx.beginPath();
+      ctx.arc(556, y + 9, 10, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const barW = 430;
+    const fillW = barW * Math.max(0.18, Math.min(1, easeOutCubic(p * 1.4)));
+    ctx.fillStyle = BRAND.bg;
+    ctx.beginPath();
+    ctx.roundRect(145, 366, barW, 20, 10);
+    ctx.fill();
+    ctx.fillStyle = acento;
+    ctx.beginPath();
+    ctx.roundRect(145, 366, fillW, 20, 10);
+    ctx.fill();
+  },
+
+  delivery_app(ctx, t, p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.warn;
+    drawPanel(ctx, 210, 105, 300, 425, { acento, radius: 28, fill: BRAND.surface });
+    // Mapa / rota
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
+    ctx.lineWidth = 2;
+    for (let x = 250; x < 500; x += 44) line(ctx, x, 145, x, 410);
+    for (let y = 175; y < 410; y += 44) line(ctx, 232, y, 488, y);
+
+    const pts = [
+      [260, 380],
+      [310, 315],
+      [395, 295],
+      [455, 200],
+    ];
+    drawPolylineProgress(ctx, pts, 0.25 + 0.75 * easeOutCubic(p * 1.3), acento, 7);
+
+    // Card inferior no app
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.border;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(236, 424, 248, 76, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 24px ${FONT_FAMILY}`;
+    ctx.textAlign = "left";
+    ctx.fillText(opts.label ?? "CORRIDA", 254, 470);
+    ctx.fillStyle = BRAND.up;
+    ctx.font = `bold 28px ${FONT_FAMILY}`;
+    ctx.textAlign = "right";
+    ctx.fillText("+$", 468, 472);
+  },
+
+  vitrine_online(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.cyan;
+    drawPanel(ctx, 80, 120, 560, 395, { acento });
+    // Barra de navegador
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.beginPath();
+    ctx.roundRect(104, 146, 512, 42, 10);
+    ctx.fill();
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = [BRAND.down, BRAND.warn, BRAND.up][i];
+      ctx.beginPath();
+      ctx.arc(128 + i * 24, 167, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = BRAND.muted;
+    ctx.font = `bold 22px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText(opts.label ?? "LOJA ONLINE", width / 2 + 24, 174);
+
+    // Grade de produtos / pacotes
+    const cards = [
+      { x: 118, y: 222, c: "#d97706" },
+      { x: 294, y: 222, c: BRAND.cyan },
+      { x: 470, y: 222, c: BRAND.purple },
+    ];
+    cards.forEach((card, i) => {
+      const lift = Math.sin(t * 4 + i * 1.4) * 5;
+      drawPanel(ctx, card.x, card.y + lift, 134, 185, { fill: BRAND.surfaceAlt, border: BRAND.border });
+      ctx.fillStyle = card.c;
+      ctx.strokeStyle = BRAND.ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(card.x + 26, card.y + 30 + lift, 82, 74, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = BRAND.up;
+      ctx.font = `bold 26px ${FONT_FAMILY}`;
+      ctx.textAlign = "center";
+      ctx.fillText("+R$", card.x + 67, card.y + 152 + lift);
+    });
+
+    // Badge de pedido
+    ctx.fillStyle = BRAND.up;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.roundRect(245, 434, 230, 50, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#052e16";
+    ctx.font = `bold 26px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("VENDA FEITA", width / 2, 468);
+  },
+
+  balanca_tempo_dinheiro(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.accent;
+    drawPanel(ctx, 70, 120, 580, 395, { acento });
+    const cx = width / 2;
+    const tilt = Math.sin(t * 2.8) * 0.14;
+
+    // Base e haste
+    ctx.fillStyle = BRAND.border;
+    ctx.beginPath();
+    ctx.roundRect(cx - 84, 456, 168, 22, 8);
+    ctx.fill();
+    ctx.fillRect(cx - 10, 225, 20, 234);
+
+    // Barra inclinável
+    ctx.save();
+    ctx.translate(cx, 232);
+    ctx.rotate(tilt);
+    ctx.strokeStyle = BRAND.light;
+    ctx.lineWidth = 10;
+    ctx.lineCap = "round";
+    line(ctx, -185, 0, 185, 0);
+
+    // Prato esquerdo: TEMPO (relógio)
+    ctx.translate(-165, 92);
+    ctx.rotate(-tilt);
+    ctx.strokeStyle = BRAND.muted;
+    ctx.lineWidth = 3;
+    line(ctx, 0, -92, 0, -32);
+    ctx.fillStyle = BRAND.surfaceAlt;
+    ctx.strokeStyle = BRAND.cyan;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 12, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = BRAND.light;
+    ctx.lineWidth = 4;
+    line(ctx, 0, 12, 0, -14);
+    line(ctx, 0, 12, 18, 18);
+    ctx.restore();
+
+    // Prato direito: DINHEIRO ($)
+    ctx.save();
+    ctx.translate(cx, 232);
+    ctx.rotate(tilt);
+    ctx.translate(165, 92);
+    ctx.rotate(-tilt);
+    ctx.strokeStyle = BRAND.muted;
+    ctx.lineWidth = 3;
+    line(ctx, 0, -92, 0, -32);
+    ctx.fillStyle = BRAND.up;
+    ctx.strokeStyle = BRAND.ink;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 12, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#052e16";
+    ctx.font = `bold 44px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("$", 0, 27);
+    ctx.restore();
+
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 28px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText(opts.label ?? "TEMPO × RENDA", cx, 172);
+  },
+
+  notificacoes_pix(ctx, _t, p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.up;
+    drawPanel(ctx, 90, 115, 540, 400, { acento });
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 26px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText(opts.label ?? "ENTRADAS", width / 2, 166);
+
+    const itens = [
+      { titulo: "Pix recebido", valor: "+R$ 45" },
+      { titulo: "Venda aprovada", valor: "+R$ 120" },
+      { titulo: "Comissão caiu", valor: "+R$ 80" },
+    ];
+    itens.forEach((item, i) => {
+      const reveal = easeOutBack(Math.max(0, Math.min(1, (p - i * 0.18) / 0.35)));
+      if (reveal <= 0.02) return;
+      const y = 200 + i * 96;
+      ctx.save();
+      ctx.translate(width / 2, y + 36);
+      ctx.scale(0.8 + 0.2 * reveal, 0.8 + 0.2 * reveal);
+      ctx.globalAlpha = Math.min(1, reveal);
+      drawPanel(ctx, -226, -36, 452, 72, {
+        fill: BRAND.surfaceAlt,
+        border: acento,
+        radius: 14,
+      });
+      ctx.fillStyle = acento;
+      ctx.beginPath();
+      ctx.arc(-186, 0, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = BRAND.ink;
+      ctx.font = `bold 22px ${FONT_FAMILY}`;
+      ctx.textAlign = "center";
+      ctx.fillText("$", -186, 8);
+      ctx.fillStyle = BRAND.light;
+      ctx.font = `bold 24px ${FONT_FAMILY}`;
+      ctx.textAlign = "left";
+      ctx.fillText(item.titulo, -154, 8);
+      ctx.fillStyle = acento;
+      ctx.font = `bold 26px ${FONT_FAMILY}`;
+      ctx.textAlign = "right";
+      ctx.fillText(item.valor, 204, 9);
+      ctx.restore();
+    });
+  },
+
+  armadilha_renda(ctx, t, _p, width, _height, opts = {}) {
+    const acento = opts.acento ?? BRAND.down;
+    drawPanel(ctx, 80, 125, 560, 385, { acento, fill: "#1b1220", border: acento });
+    ctx.fillStyle = BRAND.light;
+    ctx.font = `bold 28px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText(opts.label ?? "CONTA ESCONDIDA", width / 2, 178);
+
+    // Barra grande (bruto) vs barra pequena (sobra líquida)
+    const pulse = Math.sin(t * 6) * 4;
+    ctx.fillStyle = BRAND.muted;
+    ctx.font = `bold 22px ${FONT_FAMILY}`;
+    ctx.textAlign = "left";
+    ctx.fillText("BRUTO", 130, 248);
+    ctx.fillStyle = BRAND.up;
+    ctx.beginPath();
+    ctx.roundRect(130, 260, 440, 46, 10);
+    ctx.fill();
+
+    ctx.fillStyle = BRAND.muted;
+    ctx.fillText("CUSTOS / TEMPO", 130, 344);
+    ctx.fillStyle = acento;
+    ctx.beginPath();
+    ctx.roundRect(130, 356, 330 + pulse, 46, 10);
+    ctx.fill();
+
+    ctx.fillStyle = BRAND.accent;
+    ctx.font = `bold 34px ${FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.fillText("SOBRA POUCO!", width / 2, 462);
+  },
 };
 
 const KEYWORD_RE = /R\$|\d|%|\b\d+x\b|\bIA\b|[!?]$/i;
@@ -1619,7 +1971,7 @@ export function drawSubtitle(
   const safeCenterX = getSafeCenterX(width);
   const fontSize = 42;
   const lineHeight = 56;
-  const padX = 16;
+  const padX = 26;
   const maxWidth = safeW - padX * 2;
 
   ctx.save();
@@ -1649,7 +2001,7 @@ export function drawSubtitle(
   }
 
   // Agrupa em chunks curtos (2–4 palavras) para ritmo dinâmico (Shorts/Reels)
-  const spaceW = Math.max(ctx.measureText(" ").width * 2.1, 24);
+  const spaceW = Math.max(ctx.measureText(" ").width * 1.25, 14);
   const chunks = [];
   let current = [];
   let currentChars = 0;
@@ -1676,6 +2028,15 @@ export function drawSubtitle(
   }
   if (current.length) chunks.push(current);
 
+  // Evita palavra órfã no último chunk rebalanceando com o anterior
+  if (chunks.length >= 2) {
+    const last = chunks[chunks.length - 1];
+    const prev = chunks[chunks.length - 2];
+    if (last.length === 1 && prev.length >= 3) {
+      last.unshift(prev.pop());
+    }
+  }
+
   const activeChunk =
     chunks.find((ch) => ch.some((item) => item.idx === activeIdx)) ?? chunks[chunks.length - 1];
 
@@ -1684,8 +2045,7 @@ export function drawSubtitle(
   const startY = height - SAFE_AREA.bottom - totalH + lineHeight / 2;
 
   lines.forEach((lineObj, li) => {
-    // Espaço extra ao redor da palavra ativa para o pill nunca cobrir a vizinha
-    const activeExtra = 10;
+    const activeExtra = 6;
     const extraW = lineObj.words.some((item) => item.idx === activeIdx) ? activeExtra * 2 : 0;
     let x = safeCenterX - (lineObj.width + extraW) / 2;
     const y = startY + li * lineHeight;

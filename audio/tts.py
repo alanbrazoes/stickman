@@ -96,3 +96,9 @@ for i, cena in enumerate(cenas):
 sf.write(AUDIO_DIR / "narracao.wav", np.concatenate(partes), sr)
 CACHE_FILE.write_text(json.dumps(new_cache, indent=2), encoding="utf-8")
 ENVELOPES_FILE.write_text(json.dumps(envelopes), encoding="utf-8")
+
+# Remove áudios órfãos de roteiros anteriores mais longos
+for old_wav in AUDIO_DIR.glob("cena_*.wav"):
+    if old_wav.stem not in new_cache:
+        old_wav.unlink()
+        print(f"[clean] {old_wav.name}")

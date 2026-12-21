@@ -1,6 +1,6 @@
 # Stickman
 
-Gera um vídeo final vertical `video.mp4` (9:16, `720x1280`) na raiz com personagem stickman animado, legendas e narração sincronizada (`audio/*.wav`) a partir de `roteiro.json`.
+Gera um vídeo final vertical `video.mp4` (9:16, `720x1280`) na raiz com personagem stickman animado, legendas e narração sincronizada (`audio/*.wav`) a partir de `roteiro.json`. O projeto é focado em **renda extra**, com roteiros guiados por **teses contraintuitivas**.
 
 Roda localmente com Node.js, `ffmpeg`/`ffprobe` e Python (inclusive em Termux/proot, aarch64), sem Docker nem interface gráfica.
 
@@ -20,7 +20,7 @@ A única dependência Node é `@napi-rs/canvas`.
 
 ## Como usar
 
-1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `tema`, `fundo`, `acento`, `shake`, `voz`, `velocidade`, `pausa`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir):
+1. Edite [`roteiro.json`](roteiro.json) na raiz com a lista de cenas (`expressao`, `acessorio`, `cenario`, `label`, `tema`, `fundo`, `acento`, `shake`, `hook`, `badge`, `plano`, `transicao`, `personagens`, `voz`, `velocidade`, `pausa`, `x` e `segundos` são opcionais; `segundos` serve apenas como fallback se o áudio da cena não existir; `label` personaliza o título/texto exibido pelo cenário quando suportado):
 
 ```json
 [
@@ -54,8 +54,8 @@ Elementos reutilizáveis multi-tema entre cenas. Sempre que um vídeo precisar d
 
 - **Poses:** `parado` (fallback), `acenando`, `andando`, `apontando`, `comemorando`, `desespero`, `pensando`, `segurando`
 - **Expressões:** `neutro` (fallback), `feliz`, `euforico`, `confiante`, `triste`, `preocupado`, `surpreso`
-- **Acessórios:** `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`
-- **Cenários:** `intro`, `bolsa_alta`, `bolsa_queda`, `bolsa_fechada`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`
+- **Acessórios:** `cafe`, `oculos_escuros`, `coroa`, `sacola`, `dinheiro`, `suor`, `interrogacao`, `celular`, `notebook`, `caixa_entrega`
+- **Cenários:** `intro`, `bolsa_alta`, `bolsa_queda`, `bolsa_fechada`, `mesa_trade`, `montanha_russa`, `cofre_moedas`, `cafeteria`, `loja_tenis`, `garagem_luxo`, `espaco_foguete`, `banco_alerta`, `erro_sistema`, `freelance_notebook`, `delivery_app`, `vitrine_online`, `balanca_tempo_dinheiro`, `notificacoes_pix`, `armadilha_renda`
 - **Temas:** `neutro`, `alta`, `queda`, `alerta`, `luxo`, `dark` (ou `fundo`/`acento` hexadecimais por cena)
 
 ## Documentação
