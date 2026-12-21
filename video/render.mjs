@@ -93,6 +93,17 @@ function validarRoteiro(cenas) {
       if (c.transicao && !(c.transicao in TRANSICOES)) {
         erros.push(`cena ${i}: transicao desconhecida "${c.transicao}".`);
       }
+      if (c.personagens !== undefined) {
+        if (!Array.isArray(c.personagens) || c.personagens.length === 0) {
+          erros.push(`cena ${i}: "personagens" deve ser um array não vazio.`);
+        } else {
+          c.personagens.forEach((p, j) => {
+            if (p.pose && !POSES[p.pose]) erros.push(`cena ${i}.personagens[${j}]: pose desconhecida "${p.pose}".`);
+            if (p.expressao && !EXPRESSOES[p.expressao]) erros.push(`cena ${i}.personagens[${j}]: expressao desconhecida "${p.expressao}".`);
+            if (p.acessorio && !ACESSORIOS[p.acessorio]) erros.push(`cena ${i}.personagens[${j}]: acessorio desconhecido "${p.acessorio}".`);
+          });
+        }
+      }
     });
   }
   if (erros.length) {
@@ -215,21 +226,49 @@ for (let idx = 0; idx < cenas.length; idx++) {
     // Camada 2: chão alinhado aos pés do personagem dentro da safe area
     drawGround(ctx, WIDTH, STICKMAN_BASE_Y + 4, { dark: isDark, acento });
 
-    // Camada 3: personagem em primeiro plano
-    drawStickman(ctx, {
-      pose: cena.pose,
-      expressao: cena.expressao,
-      acessorio: cena.acessorio,
-      t,
-      p,
-      x: cena.x ?? SAFE_CENTER_X,
-      baseY: STICKMAN_BASE_Y,
-      scale: 0.92,
-      mouth,
-      acento,
-      dark: isDark,
+    // Camada 3: personagem(ns) em primeiro plano (suporta 2+ via cena.personagens)
+    const chars = Array.isArray(cena.personagens) && cena.personagens.length
+      ? cena.personagens
+      : [cena];
+    const autoOffset = chars.length > 1 ? 115 : 0;
+    const defaultScale = chars.length > 1 ? 0.8 : 0.92;
+    chars.forEach((ch, ci) => {
+      const slotX = chars.length === 2
+        ? SAFE_CENTER_X + (ci === 0 ? -autoOffset : autoOffset)
+        : SAFE_CENTER_X;
+      drawStickman(ctx, {
+        pose: ch.pose ?? cena.pose,
+        expressao: ch.expressao ?? cena.expressao,
+        acessorio: ch.acessorio,
+        t,
+        p,
+        x: ch.x ?? slotX,
+        baseY: STICKMAN_BASE_Y,
+        scale: ch.scale ?? defaultScale,
+        mouth: ci === 0 ? mouth : 0,
+        acento,
+        dark: isDark,
+      });
     });
     ctx.restore();
+
+    // Flash curto / vinheta pulsante em cenas de queda ou alerta
+    if (cena.tema === "queda" || cena.tema === "alerta") {
+      if (hasShake && t < 0.14) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${(1 - t / 0.14) * 0.22})`;
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      }
+      const pulse = 0.12 + 0.1 * Math.abs(Math.sin(t * 7));
+      const vig = ctx.createRadialGradient(
+        WIDTH / 2, HEIGHT / 2, WIDTH * 0.32,
+        WIDTH / 2, HEIGHT / 2, HEIGHT * 0.62,
+      );
+      const rgb = cena.tema === "queda" ? "239, 68, 68" : "245, 158, 11";
+      vig.addColorStop(0, `rgba(${rgb}, 0)`);
+      vig.addColorStop(1, `rgba(${rgb}, ${pulse})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
 
     // Camada 4: elementos de retenção (hook de abertura / badge flutuante)
     if (hookTexto) {

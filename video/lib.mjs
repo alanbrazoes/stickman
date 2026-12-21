@@ -872,12 +872,18 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
         : 0;
   const breath = Math.sin(t * 2.8) * 2;
 
-  // Ease-out suave (leve overshoot) na entrada de cada cena
+  // Ease-out suave (leve overshoot) + squash & stretch na entrada e comemoração
   const enterT = Math.min(1, t / 0.18);
   const c1 = 1.7;
   const c3 = c1 + 1;
   const easeOut = 1 + c3 * Math.pow(enterT - 1, 3) + c1 * Math.pow(enterT - 1, 2);
   const enterScale = (0.92 + 0.08 * easeOut) * scale;
+  const squashY =
+    1 -
+    Math.sin(enterT * Math.PI) * 0.07 +
+    (pose === "comemorando" ? Math.sin(t * 16) * 0.04 : 0);
+  const scaleX = enterScale * (2 - squashY);
+  const scaleY = enterScale * squashY;
 
   const cx = walkX + shakeX;
   const hipY = baseY - 195 + bob;
@@ -893,7 +899,7 @@ export function drawStickman(ctx, { pose = "parado", expressao = "neutro", acess
 
   ctx.save();
   ctx.translate(cx, baseY);
-  ctx.scale(enterScale, enterScale);
+  ctx.scale(scaleX, scaleY);
   ctx.translate(-cx, -baseY);
 
   // Membros sólidos (brancos com contorno escuro no dark para máximo contraste)
